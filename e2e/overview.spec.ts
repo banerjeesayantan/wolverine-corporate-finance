@@ -28,7 +28,7 @@ test("organization switcher changes the active preview organization", async ({ p
 });
 
 test("expense status filter, Escape dismissal, and CSV export work", async ({ page }) => {
-  const filter = page.getByRole("button", { name: /Filter: All/ });
+  const filter = page.getByRole("button", { name: /Filter:/ });
   await filter.click();
   await page.getByRole("button", { name: "Pending", exact: true }).click();
   await expect(page.getByText("EXP-2048")).toBeVisible();
@@ -76,7 +76,7 @@ test("an Overview expense row opens the matching expense detail", async ({ page 
 test("mobile navigation opens and routes correctly", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "Open navigation" }).click();
-  await page.getByRole("link", { name: "Budgets" }).click();
+  await page.getByRole("link", { name: "Budgets", exact: true }).click();
   await expect(page).toHaveURL(/\/budgets$/);
 });
 
