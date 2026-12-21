@@ -37,7 +37,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
       <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
-        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (item.label === "Overview" || item.label === "AI Personal Assistant") { onNavigate(item.label); onClose(); } }} disabled={item.label !== "Overview" && item.label !== "AI Personal Assistant"}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
+        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
       <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button><Settings2 size={15}/> Settings</button><button><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
@@ -95,6 +95,65 @@ function AiPersonalAssistantPage() {
   </div>;
 }
 
+
+const initialDepartments = [
+  { id:"engineering", name:"Engineering", code:"ENG", owner:"Marcus Chen", initials:"MC", members:42, budget:820000, spent:639600, color:"lime" },
+  { id:"product", name:"Product", code:"PRD", owner:"Olivia Rhye", initials:"OR", members:18, budget:540000, spent:345600, color:"green" },
+  { id:"marketing", name:"Marketing", code:"MKT", owner:"Lana Steiner", initials:"LS", members:24, budget:420000, spent:218400, color:"blue" },
+  { id:"operations", name:"Operations", code:"OPS", owner:"Demi Wilkinson", initials:"DW", members:16, budget:380000, spent:148200, color:"amber" },
+  { id:"sales", name:"Sales & Growth", code:"SLG", owner:"Phoenix Baker", initials:"PB", members:21, budget:290000, spent:81200, color:"violet" }
+];
+
+function formatMoney(value:number) {
+  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
+}
+
+function DepartmentsPage() {
+  const [departments,setDepartments] = useState(initialDepartments);
+  const [query,setQuery] = useState("");
+  const [showCreate,setShowCreate] = useState(false);
+  const [name,setName] = useState("");
+  const [owner,setOwner] = useState("");
+  const [memberCount,setMemberCount] = useState("1");
+  const [selected,setSelected] = useState<string|null>(null);
+  const visible = departments.filter(d => (d.name+" "+d.owner+" "+d.code).toLowerCase().includes(query.toLowerCase()));
+  const totalBudget = departments.reduce((sum,d)=>sum+d.budget,0);
+  const totalSpent = departments.reduce((sum,d)=>sum+d.spent,0);
+  const addDepartment = (event:React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!name.trim() || !owner.trim()) return;
+    const id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Date.now();
+    setDepartments(current=>[...current,{id,name:name.trim(),code:name.trim().slice(0,3).toUpperCase(),owner:owner.trim(),initials:owner.trim().split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase(),members:Math.max(1,Number(memberCount)||1),budget:0,spent:0,color:"green"}]);
+    setName("");setOwner("");setMemberCount("1");setShowCreate(false);
+  };
+  const selectedDepartment = departments.find(d=>d.id===selected);
+  return <div className="module-page">
+    <div className="page-heading"><div><p className="eyebrow">ORGANIZATION</p><h1>Departments</h1><p className="page-subtitle">Manage teams, department owners, and budget responsibility.</p></div><div className="heading-actions"><button className="button button-primary" onClick={()=>setShowCreate(true)}><Plus size={16}/>Add department</button></div></div>
+    <section className="module-metrics">
+      <div className="module-stat"><span>Total departments</span><strong>{departments.length}</strong><small>Across this workspace</small></div>
+      <div className="module-stat"><span>Department members</span><strong>{departments.reduce((s,d)=>s+d.members,0)}</strong><small>Assigned team members</small></div>
+      <div className="module-stat"><span>Allocated budget</span><strong>{formatMoney(totalBudget)}</strong><small>Across listed departments</small></div>
+      <div className="module-stat"><span>Budget utilized</span><strong>{totalBudget ? Math.round(totalSpent/totalBudget*100) : 0}%</strong><small>{formatMoney(totalSpent)} spent to date</small></div>
+    </section>
+    <section className="panel department-panel">
+      <div className="panel-header department-header"><div><h2>Department directory</h2><p>Owners, team size, and budget utilization</p></div><label className="department-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search departments..." aria-label="Search departments"/></label></div>
+      <div className="department-list">
+        {visible.map(d=><article className="department-row" key={d.id}>
+          <div className="department-identity"><span className={`department-code ${d.color}`}>{d.code}</span><div><strong>{d.name}</strong><small>{d.code} · Department</small></div></div>
+          <div className="department-owner"><span className="department-owner-avatar">{d.initials}</span><div><strong>{d.owner}</strong><small>Department owner</small></div></div>
+          <div className="department-members"><strong>{d.members}</strong><small>Members</small></div>
+          <div className="department-budget"><div><strong>{formatMoney(d.spent)}</strong><span>of {formatMoney(d.budget)}</span></div><div className="progress-track"><i style={{width:`${d.budget ? Math.min(100,d.spent/d.budget*100) : 0}%`}}/></div><small>{d.budget ? Math.round(d.spent/d.budget*100)+"% utilized" : "No budget assigned"}</small></div>
+          <button className="button button-secondary compact" onClick={()=>setSelected(d.id)}>View details</button>
+        </article>)}
+        {visible.length===0 && <div className="department-empty">No departments match “{query}”.</div>}
+      </div>
+      <div className="department-foot"><span>Showing {visible.length} of {departments.length} departments</span><span>Illustrative preview data</span></div>
+    </section>
+    {selectedDepartment && <div className="module-modal-backdrop" onClick={()=>setSelected(null)}><section className="module-modal" onClick={e=>e.stopPropagation()}><button className="module-modal-close" onClick={()=>setSelected(null)} aria-label="Close details"><X size={17}/></button><p className="eyebrow">DEPARTMENT DETAILS</p><h2>{selectedDepartment.name}</h2><p className="page-subtitle">Owned by {selectedDepartment.owner}</p><div className="module-detail-grid"><div><small>Team members</small><strong>{selectedDepartment.members}</strong></div><div><small>Allocated budget</small><strong>{formatMoney(selectedDepartment.budget)}</strong></div><div><small>Spent to date</small><strong>{formatMoney(selectedDepartment.spent)}</strong></div><div><small>Remaining</small><strong>{formatMoney(selectedDepartment.budget-selectedDepartment.spent)}</strong></div></div><p className="module-demo-note">This page currently uses illustrative data. Live directory, role assignments, and budget records will be connected in a later integration phase.</p></section></div>}
+    {showCreate && <div className="module-modal-backdrop" onClick={()=>setShowCreate(false)}><section className="module-modal" onClick={e=>e.stopPropagation()}><button className="module-modal-close" onClick={()=>setShowCreate(false)} aria-label="Close form"><X size={17}/></button><p className="eyebrow">NEW WORKSPACE UNIT</p><h2>Add department</h2><p className="page-subtitle">Create a department in this preview workspace.</p><form className="department-form" onSubmit={addDepartment}><label>Department name<input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Customer Success" required/></label><label>Department owner<input value={owner} onChange={e=>setOwner(e.target.value)} placeholder="Full name" required/></label><label>Initial team size<input type="number" min="1" max="999" value={memberCount} onChange={e=>setMemberCount(e.target.value)} required/></label><div className="module-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowCreate(false)}>Cancel</button><button type="submit" className="button button-primary"><Plus size={15}/>Create department</button></div></form><p className="module-demo-note">Preview only: this addition is held in local page state and is not saved to a live database.</p></section></div>}
+  </div>;
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activePage, setActivePage] = useState("Overview");
@@ -102,7 +161,7 @@ export default function Home() {
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>DESIGN PREVIEW</strong><span>Illustrative workspace with sample figures — no live financial data connected.</span><button aria-label="Dismiss preview notice" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={14}/></button></div>
     <div className="page-heading"><div><p className="eyebrow">MONDAY, DECEMBER 21, 2026</p><h1>Good morning, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="period-wrap"><button className="button button-secondary" onClick={() => setShowPeriod(!showPeriod)}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button>{showPeriod && <div className="period-menu">{["This month","This quarter","This year"].map(p => <button key={p} onClick={() => {setPeriod(p);setShowPeriod(false)}}>{p}{period===p && <Check size={14}/>}</button>)}</div>}</div><button className="button button-primary" onClick={() => alert("Budget creation will be enabled in Phase 3.")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="+8.2%" note="vs. previous period" icon={Wallet}/><MetricCard title="Total expenses" value="$1,684,320" change="+4.6%" note="vs. previous period" icon={CreditCard}/><MetricCard title="Remaining budget" value="$765,680" change="31.2%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="6 urgent" note="awaiting review" icon={ShieldCheck} positive={false}/></section>
