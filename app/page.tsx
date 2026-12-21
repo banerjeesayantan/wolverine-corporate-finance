@@ -131,6 +131,34 @@ function formatMoney(value:number) {
   return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
 }
 
+const overviewAllocationColors = ["lime", "dark", "gray", "pale", "mid"];
+
+function getOverviewStats() {
+  const totalBudget = initialDepartments.reduce((sum, department) => sum + department.budget, 0);
+  const totalSpent = initialDepartments.reduce((sum, department) => sum + department.spent, 0);
+  const remaining = Math.max(0, totalBudget - totalSpent);
+  return {
+    totalBudget,
+    totalSpent,
+    remaining,
+    utilization: totalBudget ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0,
+    remainingPercent: totalBudget ? Math.round((remaining / totalBudget) * 1000) / 10 : 0,
+  };
+}
+
+function getOverviewAllocation() {
+  return initialDepartments.map((department, index) => ({
+    name: department.name,
+    value: formatMoney(department.budget),
+    pct: department.budget ? Math.round((department.spent / department.budget) * 100) : 0,
+    color: overviewAllocationColors[index % overviewAllocationColors.length],
+  }));
+}
+
+function formatCompactMoney(value: number) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
+}
+
 function DepartmentsPage() {
   const [departments,setDepartments] = useState(initialDepartments);
   const [query,setQuery] = useState("");
@@ -690,6 +718,8 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleShortcut);
   }, [searchOpen]);
   const closeSearch = () => { setSearchOpen(false); searchButtonRef.current?.focus(); };
+  const overviewStats = getOverviewStats();
+  const overviewAllocation = getOverviewAllocation();
   const visibleOverviewExpenses = expenses.filter((row) => expenseFilter === "All" || row.status === expenseFilter);
   const exportOverviewExpenses = () => {
     const columns = ["Expense ID", "Employee", "Department", "Category", "Date", "Amount", "Status"];
@@ -707,8 +737,8 @@ export default function Home() {
   return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage} onSecuritySettings={navigateToSecuritySettings}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} onSearch={() => setSearchOpen(true)} searchButtonRef={searchButtonRef} searchOpen={searchOpen} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/>{searchOpen && <SearchPalette onClose={closeSearch} onNavigate={navigateToPage}/>}<div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage initialSection={settingsSection}/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>ILLUSTRATIVE DATA</strong><span>All figures and expense records are illustrative. Workspace switching does not change this sample dataset; no live financial system is connected.</span></div>
     <div className="page-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date()).toUpperCase()}</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"}, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="button button-secondary overview-period-label"><CalendarDays size={16}/>Annual preview</div><button className="button button-primary" onClick={() => navigateToPage("Budgets")}><Plus size={16}/>Create budget</button></div></div>
-    <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="Sample" note="illustrative allocation" icon={Wallet}/><MetricCard title="Total expenses" value="$1,433,000" change="58.5%" note="of allocated budget" icon={CreditCard}/><MetricCard title="Remaining budget" value="$1,017,000" change="41.5%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="Sample" note="awaiting review" icon={ShieldCheck}/></section>
-    <section className="content-grid"><div className="panel budget-panel"><div className="panel-header"><div><h2>Budget utilization</h2><p>Spending against allocated budget</p></div><span className="chart-period-label">Annual preview</span></div><div className="chart-summary"><div><strong>$1.43M</strong><span>Spent to date</span></div><div><strong>$2.45M</strong><span>Total allocated</span></div><div className="chart-legend"><i/>Actual spend <i className="legend-pale"/>Budget limit</div></div><BudgetChart/></div><div className="panel allocation-panel"><div className="panel-header"><div><h2>Department allocation</h2><p>Budget distribution</p></div></div><div className="allocation-total"><strong>$2.45M</strong><span>Across 5 departments · illustrative</span></div><div className="allocation-list">{[{name:"Engineering",value:"$820,000",pct:78,color:"lime"},{name:"Product",value:"$540,000",pct:64,color:"dark"},{name:"Marketing",value:"$420,000",pct:52,color:"gray"},{name:"Operations",value:"$380,000",pct:39,color:"pale"},{name:"Sales & Growth",value:"$290,000",pct:28,color:"mid"}].map(d=><div className="allocation-item" key={d.name}><div><span>{d.name}</span><strong>{d.value}</strong></div><div className="progress-track"><i className={d.color} style={{width:d.pct+"%"}}/></div></div>)}</div><button className="text-link" onClick={() => navigateToPage("Departments")}>View department budgets <ArrowUpRight size={14}/></button></div></section>
+    <section className="metric-grid"><MetricCard title="Total budget" value={formatMoney(overviewStats.totalBudget)} change="Sample" note="illustrative allocation" icon={Wallet}/><MetricCard title="Total expenses" value={formatMoney(overviewStats.totalSpent)} change={`${overviewStats.utilization}%`} note="of allocated budget" icon={CreditCard}/><MetricCard title="Remaining budget" value={formatMoney(overviewStats.remaining)} change={`${overviewStats.remainingPercent}%`} note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="Sample" note="awaiting review" icon={ShieldCheck}/></section>
+    <section className="content-grid"><div className="panel budget-panel"><div className="panel-header"><div><h2>Budget utilization</h2><p>Spending against allocated budget</p></div><span className="chart-period-label">Annual preview</span></div><div className="chart-summary"><div><strong>{formatCompactMoney(overviewStats.totalSpent)}</strong><span>Spent to date</span></div><div><strong>{formatCompactMoney(overviewStats.totalBudget)}</strong><span>Total allocated</span></div><div className="chart-legend"><i/>Actual spend <i className="legend-pale"/>Budget limit</div></div><BudgetChart/></div><div className="panel allocation-panel"><div className="panel-header"><div><h2>Department allocation</h2><p>Budget distribution</p></div></div><div className="allocation-total"><strong>{formatCompactMoney(overviewStats.totalBudget)}</strong><span>Across {overviewAllocation.length} departments · illustrative</span></div><div className="allocation-list">{overviewAllocation.map(d=><div className="allocation-item" key={d.name}><div><span>{d.name}</span><strong>{d.value}</strong></div><div className="progress-track"><i className={d.color} style={{width:d.pct+"%"}}/></div></div>)}</div><button className="text-link" onClick={() => navigateToPage("Departments")}>View department budgets <ArrowUpRight size={14}/></button></div></section>
     <section className="panel expenses-panel"><div className="panel-header expenses-heading"><div><h2>Recent expenses</h2><p>Latest activity across your organization</p></div><div className="table-actions"><div className="overview-filter-wrap"><button className="button button-secondary compact" onClick={() => setShowExpenseFilter(!showExpenseFilter)} aria-expanded={showExpenseFilter}><Filter size={15}/>Filter: {expenseFilter}<ChevronDown size={13}/></button>{showExpenseFilter && <div className="overview-filter-menu" role="group" aria-label="Filter expenses by status">{["All", "Pending", "Approved", "In review"].map((status) => <button key={status} className={expenseFilter === status ? "active" : ""} onClick={() => { setExpenseFilter(status); setShowExpenseFilter(false); }}>{status}</button>)}</div>}</div><button className="button button-secondary compact" onClick={exportOverviewExpenses}><Download size={15}/>Export CSV</button><button className="text-link" onClick={() => navigateToPage("Expenses")}>View all <ArrowUpRight size={14}/></button></div></div><div className="table-scroll"><table><thead><tr><th>EXPENSE</th><th>EMPLOYEE</th><th>DEPARTMENT</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th/></tr></thead><tbody>{visibleOverviewExpenses.map(row=><tr key={row.id}><td className="expense-id">{row.id}</td><td><div className="employee-cell"><span className="employee-avatar">{row.initials}</span>{row.person}</div></td><td>{row.department}</td><td>{row.category}</td><td>{row.date}</td><td className="amount-cell">{row.amount}</td><td><span className={`status-pill ${row.tone}`}>{row.status}</span></td><td><button className="icon-button row-more" aria-label={`View ${row.id} in expenses`} title="Open expenses" onClick={() => navigateToPage("Expenses")}><ArrowUpRight size={16}/></button></td></tr>)}</tbody></table>{visibleOverviewExpenses.length === 0 && <p className="overview-expenses-empty">No illustrative expenses match this status.</p>}</div></section>
     <footer className="page-footer"><span>© 2026 Wolverine AI</span><span><i/> Preview environment <span className="footer-divider">·</span> No live integrations connected</span></footer>
     </>}
