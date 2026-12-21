@@ -31,7 +31,7 @@ const expenses = [
   { id: "EXP-2045", person: "Demi Wilkinson", initials: "DW", department: "Operations", category: "Office", date: "Dec 16, 2026", amount: "$425.00", status: "In review", tone: "blue" }
 ];
 
-function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void }) {
+function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate, onSecuritySettings }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void; onSecuritySettings: () => void }) {
   const [adminOpen, setAdminOpen] = useState(false);
   const handleBrandToggle = () => { if (collapsed) onToggleCollapse(); else { onNavigate("Overview"); onClose(); } };
   return <>
@@ -41,7 +41,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Vendor Management", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Vendor Management", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
-      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members & roles</button><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><ShieldCheck size={15}/> Security & access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
+      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members & roles</button><button onClick={() => { onSecuritySettings(); setAdminOpen(false); }}><ShieldCheck size={15}/> Security & access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
   </>;
 }
@@ -623,8 +623,9 @@ const initialNotifications = [
   { id:"ntf-04", type:"report", title:"Monthly finance report is ready", body:"The January–June sample reporting view is available to review and export.", time:"2 days ago", read:true, tone:"green" }
 ];
 
-function SettingsPage() {
-  const [section,setSection]=useState("General");
+function SettingsPage({ initialSection = "General" }: { initialSection?: string }) {
+  const [section,setSection]=useState(initialSection);
+  useEffect(() => { setSection(initialSection); }, [initialSection]);
   const [organization,setOrganization]=useState("Northstar Labs");
   const [timezone,setTimezone]=useState("Asia/Kolkata");
   const [currency,setCurrency]=useState("USD");
@@ -668,12 +669,14 @@ function NotificationsPage() {
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsSection, setSettingsSection] = useState("General");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const activePage = getPageFromPath(pathname) ?? "Overview";
-  const navigateToPage = (page: string) => router.push(getPathForPage(page));
+  const navigateToPage = (page: string) => { if (page === "Settings") setSettingsSection("General"); router.push(getPathForPage(page)); };
+  const navigateToSecuritySettings = () => { setSettingsSection("Security"); router.push(getPathForPage("Settings")); };
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [expenseFilter, setExpenseFilter] = useState("All");
@@ -701,7 +704,7 @@ export default function Home() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} onSearch={() => setSearchOpen(true)} searchButtonRef={searchButtonRef} searchOpen={searchOpen} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/>{searchOpen && <SearchPalette onClose={closeSearch} onNavigate={navigateToPage}/>}<div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage} onSecuritySettings={navigateToSecuritySettings}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} onSearch={() => setSearchOpen(true)} searchButtonRef={searchButtonRef} searchOpen={searchOpen} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/>{searchOpen && <SearchPalette onClose={closeSearch} onNavigate={navigateToPage}/>}<div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage initialSection={settingsSection}/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>ILLUSTRATIVE DATA</strong><span>All figures and expense records are illustrative. Workspace switching does not change this sample dataset; no live financial system is connected.</span></div>
     <div className="page-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date()).toUpperCase()}</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"}, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="button button-secondary overview-period-label"><CalendarDays size={16}/>Annual preview</div><button className="button button-primary" onClick={() => navigateToPage("Budgets")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="Sample" note="illustrative allocation" icon={Wallet}/><MetricCard title="Total expenses" value="$1,433,000" change="58.5%" note="of allocated budget" icon={CreditCard}/><MetricCard title="Remaining budget" value="$1,017,000" change="41.5%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="Sample" note="awaiting review" icon={ShieldCheck}/></section>
