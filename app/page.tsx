@@ -123,7 +123,7 @@ function DepartmentsPage() {
     event.preventDefault();
     if (!name.trim() || !owner.trim()) return;
     const id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Date.now();
-    setDepartments(current=>[...current,{id,name:name.trim(),code:name.trim().slice(0,3).toUpperCase(),owner:owner.trim(),initials:owner.trim().split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase(),members:Math.max(1,Number(memberCount)||1),budget:0,spent:0,color:"green"}]);
+    setDepartments(current=>[...current,{id,name:name.trim(),code:name.trim().slice(0,3).toUpperCase(),owner:owner.trim(),initials:owner.trim().split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase(),members:Math.max(1,Number(memberCount)||1),budget:0,spent:0,color:"green"}]);
     setName("");setOwner("");setMemberCount("1");setShowCreate(false);
   };
   const selectedDepartment = departments.find(d=>d.id===selected);
