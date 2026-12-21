@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { getPageFromPath, getPathForPage } from "../lib/page-routes";
 import "./dashboard.css";
 import { OrganizationSwitcher, type OrganizationOption } from "../components/organization-switcher";
 import {
@@ -645,12 +647,15 @@ function NotificationsPage() {
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activePage, setActivePage] = useState("Overview");
+  const pathname = usePathname();
+  const router = useRouter();
+  const activePage = getPageFromPath(pathname) ?? "Overview";
+  const navigateToPage = (page: string) => router.push(getPathForPage(page));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => setActivePage("Notifications")} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>DESIGN PREVIEW</strong><span>Illustrative workspace with sample figures — no live financial data connected.</span><button aria-label="Dismiss preview notice" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={14}/></button></div>
     <div className="page-heading"><div><p className="eyebrow">MONDAY, DECEMBER 21, 2026</p><h1>Good morning, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="period-wrap"><button className="button button-secondary" onClick={() => setShowPeriod(!showPeriod)}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button>{showPeriod && <div className="period-menu">{["This month","This quarter","This year"].map(p => <button key={p} onClick={() => {setPeriod(p);setShowPeriod(false)}}>{p}{period===p && <Check size={14}/>}</button>)}</div>}</div><button className="button button-primary" onClick={() => alert("Budget creation will be enabled in Phase 3.")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="+8.2%" note="vs. previous period" icon={Wallet}/><MetricCard title="Total expenses" value="$1,684,320" change="+4.6%" note="vs. previous period" icon={CreditCard}/><MetricCard title="Remaining budget" value="$765,680" change="31.2%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="6 urgent" note="awaiting review" icon={ShieldCheck} positive={false}/></section>
