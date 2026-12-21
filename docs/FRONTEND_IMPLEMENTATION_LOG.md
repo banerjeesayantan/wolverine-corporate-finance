@@ -256,3 +256,23 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Fixed an extra closing brace in the sidebar navigation map expression in `app/page.tsx` that caused TypeScript TS1381 at line 43.
 - Sidebar entries remain direct links to their canonical App Router paths.
 - Validation is pending on the latest branch commit.
+
+
+## 2026-12-21 — Overview Step 1 acceptance complete
+
+### Implemented
+- Corrected the Overview department panel to identify the bars as department budget utilization and show each department's percentage used; exposed each bar as an accessible meter.
+- Preserved expense-row context when navigating to Expenses by passing the selected `expenseId`, opening that exact expense detail, and removing the query parameter when the detail closes.
+- Added a Playwright browser acceptance suite for Overview totals, department meters, organization selection, expense status filtering, Escape dismissal/focus, CSV download, page navigation and browser Back, expense-detail handoff, mobile navigation, and document overflow at 320, 375, 768, 1024, 1280, and 1600 px.
+- Added the typed future Overview response contract in `lib/contracts/overview.ts` and documented the proposed organization-scoped read endpoint and loading/empty/error/security invariants in `docs/API_CONTRACTS/OVERVIEW.md`. No backend or live API was implemented.
+
+### Verification
+- GitHub Actions run [50846198780](https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/50846198780) completed successfully for commit `2b298859a0a3e5b839753ddb96782c304eaf2826`.
+- TypeScript check: PASS.
+- ESLint: PASS.
+- Next.js production build: PASS.
+- Playwright browser acceptance: **7 passed** (including the selected-expense handoff and six responsive widths).
+- The latest Vercel deployment attempt was rate-limited with the message “retry in 24 hours.” The ready preview deployment `dpl_HvxFX8FnHcfi5qnqKp9MX9kauJbZ` is for earlier commit `0393296d2ddbc9b383613f67f9fef05e6f3d0a2b`, so it does not contain the final expense-detail handoff change. Do not claim the latest branch head is deployed.
+- Changes remain on `feat/organization-switcher`; nothing was merged to `main`.
+
+**Status:** STEP 1 — PASS for frontend implementation and automated browser acceptance. Vercel preview refresh remains blocked by the platform's 24-hour deployment limit.
