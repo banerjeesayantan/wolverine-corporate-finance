@@ -13,7 +13,7 @@ import {
 const navGroups = [
   { label: "WORKSPACE", items: [{ label: "Overview", icon: LayoutDashboard, active: true }, { label: "Budgets", icon: Wallet }, { label: "Expenses", icon: CreditCard }, { label: "Approvals", icon: ShieldCheck }, { label: "Notifications", icon: Bell }] },
   { label: "INTELLIGENCE", items: [{ label: "AI Personal Assistant", icon: Bot }, { label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] },
-  { label: "ORGANIZATION", items: [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }, { label: "Project Budgets", icon: Wallet }, { label: "Settings", icon: Settings2 }] }
+  { label: "ORGANIZATION", items: [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }, { label: "Project Budgets", icon: Wallet }, { label: "Vendor Management", icon: Building2 }, { label: "Settings", icon: Settings2 }] }
 ];
 
 const demoOrganizations: OrganizationOption[] = [
@@ -37,7 +37,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
       <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
-        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
+        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Vendor Management", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments", "Team & Access", "Budgets", "Project Budgets", "Vendor Management", "Expenses", "Approvals", "Reports & Analytics", "Financial Insights", "Settings", "Notifications"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
       <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
@@ -524,6 +524,75 @@ function FinancialInsightsPage() {
 
 
 
+type VendorRecord = {
+  id: string;
+  name: string;
+  category: string;
+  owner: string;
+  department: string;
+  contract: "Active" | "Renewal due" | "Under review" | "Expired";
+  renewal: string;
+  spend: number;
+  risk: "Low" | "Medium" | "High";
+  email: string;
+};
+
+const initialVendors: VendorRecord[] = [
+  { id:"VND-1042", name:"Atlas Cloud Services", category:"Cloud infrastructure", owner:"Marcus Chen", department:"Engineering", contract:"Active", renewal:"2027-06-30", spend:184500, risk:"Low", email:"accounts@atlascloud.example" },
+  { id:"VND-1038", name:"Northstar Office Supply", category:"Office & facilities", owner:"Demi Wilkinson", department:"Operations", contract:"Renewal due", renewal:"2027-01-18", spend:42800, risk:"Medium", email:"billing@northstar-supply.example" },
+  { id:"VND-1031", name:"Meridian Research Group", category:"Research services", owner:"Olivia Rhye", department:"Product", contract:"Under review", renewal:"2027-03-12", spend:67200, risk:"Medium", email:"finance@meridian-research.example" },
+  { id:"VND-1026", name:"Brightline Media", category:"Marketing services", owner:"Lana Steiner", department:"Marketing", contract:"Active", renewal:"2027-09-01", spend:93600, risk:"Low", email:"ap@brightline-media.example" },
+  { id:"VND-1019", name:"Vertex Travel Partners", category:"Travel & mobility", owner:"Phoenix Baker", department:"Sales & Growth", contract:"Expired", renewal:"2026-11-30", spend:28900, risk:"High", email:"settlements@vertex-travel.example" },
+  { id:"VND-1012", name:"Secureframe Advisory", category:"Security & compliance", owner:"Marcus Chen", department:"Engineering", contract:"Active", renewal:"2027-10-15", spend:51600, risk:"Low", email:"billing@secureframe-advisory.example" }
+];
+
+function VendorManagementPage() {
+  const [vendors,setVendors]=useState(initialVendors);
+  const [query,setQuery]=useState("");
+  const [contractFilter,setContractFilter]=useState("All contracts");
+  const [riskFilter,setRiskFilter]=useState("All risk levels");
+  const [selected,setSelected]=useState<string|null>(null);
+  const [showCreate,setShowCreate]=useState(false);
+  const [name,setName]=useState("");
+  const [category,setCategory]=useState("Software & technology");
+  const [owner,setOwner]=useState("");
+  const [department,setDepartment]=useState("Operations");
+  const [renewal,setRenewal]=useState("");
+  const [email,setEmail]=useState("");
+  const [notice,setNotice]=useState("");
+  const visible=vendors.filter(v=>(v.name+" "+v.id+" "+v.category+" "+v.owner+" "+v.department).toLowerCase().includes(query.toLowerCase())&&(contractFilter==="All contracts"||v.contract===contractFilter)&&(riskFilter==="All risk levels"||v.risk===riskFilter));
+  const totalSpend=vendors.reduce((sum,v)=>sum+v.spend,0);
+  const renewalCount=vendors.filter(v=>v.contract==="Renewal due"||v.contract==="Expired").length;
+  const highRisk=vendors.filter(v=>v.risk==="High").length;
+  const chosen=vendors.find(v=>v.id===selected);
+  const addVendor=(event:React.FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    if(!name.trim()||!owner.trim()||!renewal||!email.trim())return;
+    const record:VendorRecord={id:"VND-"+(1043+vendors.length),name:name.trim(),category,owner:owner.trim(),department,contract:"Under review",renewal,spend:0,risk:"Medium",email:email.trim()};
+    setVendors(current=>[record,...current]);
+    setName("");setOwner("");setRenewal("");setEmail("");setShowCreate(false);
+    setNotice("Vendor added to this local preview. No supplier record or contract was created in a backend.");
+  };
+  return <div className="module-page vendor-page">
+    <div className="page-heading"><div><p className="eyebrow">ORGANIZATION · PROCUREMENT</p><h1>Vendor Management</h1><p className="page-subtitle">Keep supplier relationships, contract dates, ownership, and spend in one workspace.</p></div><div className="heading-actions"><button className="button button-primary" onClick={()=>setShowCreate(true)}><Plus size={16}/>Add vendor</button></div></div>
+    <div className="vendor-preview-note"><span/>Illustrative supplier register · Sample data only</div>
+    <section className="vendor-metrics">
+      <article><span>Registered vendors</span><strong>{vendors.length}</strong><small>Suppliers in this preview</small></article>
+      <article><span>Tracked spend</span><strong>{formatMoney(totalSpend)}</strong><small>Sample spend to date</small></article>
+      <article><span>Renewal attention</span><strong>{renewalCount}</strong><small>Due or expired contracts</small></article>
+      <article><span>High-risk vendors</span><strong>{highRisk}</strong><small>Requires owner review</small></article>
+    </section>
+    <section className="panel vendor-register">
+      <div className="panel-header vendor-register-header"><div><h2>Supplier directory</h2><p>Contract status, ownership, and spend visibility</p></div><div className="vendor-controls"><label className="department-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search vendors..." aria-label="Search vendors"/></label><select value={contractFilter} onChange={e=>setContractFilter(e.target.value)} aria-label="Filter contract status"><option>All contracts</option><option>Active</option><option>Renewal due</option><option>Under review</option><option>Expired</option></select><select value={riskFilter} onChange={e=>setRiskFilter(e.target.value)} aria-label="Filter vendor risk"><option>All risk levels</option><option>Low</option><option>Medium</option><option>High</option></select></div></div>
+      <div className="vendor-table-scroll"><table className="vendor-table"><thead><tr><th>VENDOR</th><th>CATEGORY</th><th>OWNER / DEPARTMENT</th><th>CONTRACT</th><th>RENEWAL DATE</th><th>SPEND TO DATE</th><th>RISK</th><th/></tr></thead><tbody>{visible.map(v=><tr key={v.id}><td><button className="vendor-name-button" onClick={()=>setSelected(v.id)}><strong>{v.name}</strong><small>{v.id}</small></button></td><td>{v.category}</td><td><strong className="vendor-owner">{v.owner}</strong><small className="vendor-department">{v.department}</small></td><td><span className={"vendor-status "+v.contract.toLowerCase().replaceAll(" ","-")}>{v.contract}</span></td><td>{new Date(v.renewal+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"})}</td><td className="vendor-spend">{formatMoney(v.spend)}</td><td><span className={"vendor-risk "+v.risk.toLowerCase()}>{v.risk}</span></td><td><button className="icon-button" onClick={()=>setSelected(v.id)} aria-label={"View "+v.name}><ArrowUpRight size={15}/></button></td></tr>)}{visible.length===0&&<tr><td colSpan={8} className="vendor-empty">No vendors match these filters.</td></tr>}</tbody></table></div>
+      <p className="vendor-table-footnote">Spend and contract status are illustrative. This page does not connect to procurement, ERP, accounts payable, or contract storage.</p>
+    </section>
+    {notice&&<div className="vendor-notice" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
+    {showCreate&&<div className="vendor-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowCreate(false);}}><section className="vendor-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-create-title"><div className="vendor-modal-heading"><div><p className="eyebrow">SUPPLIER DIRECTORY</p><h2 id="vendor-create-title">Add a vendor</h2></div><button className="icon-button" onClick={()=>setShowCreate(false)} aria-label="Close"><X size={18}/></button></div><form onSubmit={addVendor}><label>Vendor name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Company or supplier name"/></label><div className="vendor-form-grid"><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{["Software & technology","Cloud infrastructure","Professional services","Office & facilities","Travel & mobility","Marketing services","Security & compliance","Other"].map(x=><option key={x}>{x}</option>)}</select></label><label>Department<select value={department} onChange={e=>setDepartment(e.target.value)}>{["Engineering","Product","Marketing","Operations","Sales & Growth"].map(x=><option key={x}>{x}</option>)}</select></label></div><div className="vendor-form-grid"><label>Relationship owner<input required value={owner} onChange={e=>setOwner(e.target.value)} placeholder="Owner name"/></label><label>Contract renewal date<input required type="date" value={renewal} onChange={e=>setRenewal(e.target.value)}/></label></div><label>Billing contact email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="accounts@vendor.com"/></label><div className="vendor-form-note">New entries start as <strong>Under review</strong> with medium risk until reviewed. Adding a vendor here only updates this page preview.</div><div className="vendor-modal-actions"><button type="button" className="button button-secondary" onClick={()=>setShowCreate(false)}>Cancel</button><button type="submit" className="button button-primary"><Plus size={15}/>Add vendor</button></div></form></section></div>}
+    {chosen&&<div className="vendor-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><section className="vendor-modal vendor-detail-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-detail-title"><div className="vendor-modal-heading"><div><p className="eyebrow">{chosen.id} · SUPPLIER PROFILE</p><h2 id="vendor-detail-title">{chosen.name}</h2></div><button className="icon-button" onClick={()=>setSelected(null)} aria-label="Close"><X size={18}/></button></div><div className="vendor-detail-grid"><div><span>Category</span><strong>{chosen.category}</strong></div><div><span>Contract status</span><strong>{chosen.contract}</strong></div><div><span>Relationship owner</span><strong>{chosen.owner}</strong></div><div><span>Department</span><strong>{chosen.department}</strong></div><div><span>Renewal date</span><strong>{new Date(chosen.renewal+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</strong></div><div><span>Spend to date</span><strong>{formatMoney(chosen.spend)}</strong></div><div><span>Risk assessment</span><strong>{chosen.risk}</strong></div><div><span>Billing contact</span><strong>{chosen.email}</strong></div></div><p className="vendor-detail-note">This supplier profile is sample data. Contract files, due diligence, payment history, and live risk checks are not connected.</p><div className="vendor-modal-actions"><button className="button button-secondary" onClick={()=>setSelected(null)}>Close profile</button></div></section></div>}
+  </div>;
+}
+
 const initialNotifications = [
   { id:"ntf-01", type:"approval", title:"Approval requires your attention", body:"EXP-2048 · Olivia Rhye submitted a software expense for $2,450.00.", time:"12 minutes ago", read:false, tone:"amber" },
   { id:"ntf-02", type:"budget", title:"Engineering budget is nearing its review threshold", body:"The illustrative department view shows Engineering at 85% utilization including commitments.", time:"1 hour ago", read:false, tone:"green" },
@@ -581,7 +650,7 @@ export default function Home() {
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => setActivePage("Notifications")} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => setActivePage("Notifications")} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>DESIGN PREVIEW</strong><span>Illustrative workspace with sample figures — no live financial data connected.</span><button aria-label="Dismiss preview notice" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={14}/></button></div>
     <div className="page-heading"><div><p className="eyebrow">MONDAY, DECEMBER 21, 2026</p><h1>Good morning, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="period-wrap"><button className="button button-secondary" onClick={() => setShowPeriod(!showPeriod)}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button>{showPeriod && <div className="period-menu">{["This month","This quarter","This year"].map(p => <button key={p} onClick={() => {setPeriod(p);setShowPeriod(false)}}>{p}{period===p && <Check size={14}/>}</button>)}</div>}</div><button className="button button-primary" onClick={() => alert("Budget creation will be enabled in Phase 3.")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="+8.2%" note="vs. previous period" icon={Wallet}/><MetricCard title="Total expenses" value="$1,684,320" change="+4.6%" note="vs. previous period" icon={CreditCard}/><MetricCard title="Remaining budget" value="$765,680" change="31.2%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="6 urgent" note="awaiting review" icon={ShieldCheck} positive={false}/></section>
