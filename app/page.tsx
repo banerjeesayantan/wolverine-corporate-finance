@@ -31,10 +31,27 @@ const expenses = [
 
 function Sidebar({ open, onClose, collapsed, onToggleCollapse }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void }) {
   const [adminOpen, setAdminOpen] = useState(false);
+  const [hoverOpened, setHoverOpened] = useState(false);
+  const handleSidebarEnter = () => {
+    if (window.innerWidth > 800 && collapsed) {
+      onToggleCollapse();
+      setHoverOpened(true);
+    }
+  };
+  const handleSidebarLeave = () => {
+    if (window.innerWidth > 800 && hoverOpened) {
+      onToggleCollapse();
+      setHoverOpened(false);
+    }
+  };
+  const handleSidebarClose = () => {
+    if (!collapsed) onToggleCollapse();
+    setHoverOpened(false);
+  };
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
-    <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <div className="brand"><div className="brand-mark">W</div><span>WOLVERINE</span><span className="brand-ai">AI</span><button className="sidebar-collapse-toggle" onClick={() => { if (!collapsed) onToggleCollapse(); }} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button><button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
+    <aside onMouseEnter={handleSidebarEnter} onMouseLeave={handleSidebarLeave} className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
+      <div className="brand"><div className="brand-mark">W</div><span>WOLVERINE</span><span className="brand-ai">AI</span><button className="sidebar-collapse-toggle" onClick={handleSidebarClose} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button><button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${item.active ? "active" : ""}`} onClick={() => item.active ? onClose() : undefined} disabled={!item.active}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
