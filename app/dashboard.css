@@ -90,3 +90,19 @@
 @media(max-width:800px){
   .sidebar{transition:transform .16s ease}
 }
+
+
+/* Keep the admin menu readable when the desktop sidebar is collapsed. */
+@media(min-width:801px){
+  .sidebar-collapsed .admin-menu{
+    position:fixed;
+    left:84px;
+    right:auto;
+    bottom:14px;
+    width:232px;
+    z-index:80;
+  }
+  .sidebar-collapsed:hover .admin-menu{
+    left:260px;
+  }
+}
