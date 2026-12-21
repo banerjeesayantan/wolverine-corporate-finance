@@ -43,8 +43,8 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   </>;
 }
 
-function Topbar({ onMenu }: { onMenu: () => void }) {
-  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><button className="top-org-switch"><div className="org-avatar">N</div><span className="top-org-copy"><strong>Northstar Labs</strong><small>Enterprise workspace</small></span><ChevronDown size={15}/></button><div className="top-actions"><button className="search-trigger"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile">SB</div></div></header>;
+function Topbar({ onMenu, activeOrganizationId, onOrganizationChange }: { onMenu: () => void; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void }) {
+  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/><div className="top-actions"><button className="search-trigger"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile">SB</div></div></header>;
 }
 
 function MetricCard({ title, value, change, note, icon: Icon, positive = true }: { title: string; value: string; change: string; note: string; icon: React.ElementType; positive?: boolean }) {
@@ -57,7 +57,8 @@ function BudgetChart() {
 }
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);\n  const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
   return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">
