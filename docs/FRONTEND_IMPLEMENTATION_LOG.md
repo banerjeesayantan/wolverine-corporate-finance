@@ -250,3 +250,9 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - No browser-based sidebar interaction or viewport test has yet been performed.
 
 **Status:** CI regression fixed and verified. Sidebar overflow hardening is committed for verification. Overview remains IN PROGRESS.
+
+
+### Sidebar navigation JSX correction
+- Fixed an extra closing brace in the sidebar navigation map expression in `app/page.tsx` that caused TypeScript TS1381 at line 43.
+- Sidebar entries remain direct links to their canonical App Router paths.
+- Validation is pending on the latest branch commit.
