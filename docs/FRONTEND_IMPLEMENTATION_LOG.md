@@ -92,3 +92,37 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Accurate annual preview label: `fa7bdb678bbe07c577b50f97195fdf84115d21a2`
 
 **Status:** Overview source changes are committed. Runtime and visual verification remain pending.
+
+
+## 2026-12-21 — Overview completion hardening pass
+
+### Implemented
+- Added a working workspace search palette, opened by the top-bar search button or Ctrl/Cmd+K, with Escape/backdrop close behavior, page navigation results, recent illustrative expense lookup, and an explicit empty state.
+- Connected the Wolverine brand mark to return to Overview (or expand the collapsed sidebar).
+- Routed the admin menu's Security & Access item to Settings. Disabled Help Center and Sign out with clear preview-only explanations instead of leaving inert controls.
+- Made the date and greeting reflect the browser's current local date/time rather than a hardcoded December 2026 timestamp.
+- Clarified that organization switching changes only the preview label and does not scope or change the illustrative dataset.
+- Reconciled the Overview summary with the five department allocations: $2.45M allocated, $1.433M illustrative spend, and $1.017M remaining (58.5% utilized / 41.5% remaining).
+- Removed unsupported previous-period trend arrows/claims from the KPI cards; the KPI labels now use neutral sample/ratio indicators.
+- Improved CSV download cleanup and removed an unused chart data variable / stale metric prop.
+- Added responsive dark search-palette styles and visible focus treatment for search results.
+
+### Source verification
+- Re-fetched the changed page and stylesheet from GitHub after the commits.
+- Checked 23 source-level conditions covering search, keyboard shortcut, empty state, route actions, disabled unavailable controls, date/greeting, KPI reconciliation, fixture disclosure, CSV handler, and search styling. All 23 checks were present in the fetched source.
+- Confirmed the latest branch reference points to the recorded commit after the changes.
+
+### Not yet verified
+- Build, lint, and TypeScript checks remain unverified. The available execution container could not resolve GitHub, and the repository has no configured GitHub Actions runs on this branch at the time checked.
+- No browser runtime was available; search keyboard/focus behavior, navigation, CSV download, responsive layouts, and visual details have not been manually exercised.
+- No automated component/e2e test harness is configured in the inspected package scripts.
+- Financial data remains illustrative. No live API, organization data isolation, or authentication behavior was implemented (backend remains out of scope).
+
+### Commits
+- Search palette, keyboard shortcut, live date/greeting, preview and KPI corrections: `1b7af90a857ca65e8e6d055f2f889ceef84c7628`
+- Search palette styling: `6c02139e95cfa0b9488bea9af69a472902e9c4cd`
+- Neutral KPI indicators: `ab7dad71f5c56628562649d016abeb826a247564`
+- Navigation and CSV cleanup: `566a18973dda090e748c9243e1c9a749d603000a`
+- Metric/chart component cleanup: `6f2c7df1b60d8788aee478a536ff7e6710b83b19`
+
+**Status:** Overview functionality is substantially implemented and source-checked. Step 1 is not yet marked PASS because runtime, type, build, accessibility, and responsive verification are still outstanding.
