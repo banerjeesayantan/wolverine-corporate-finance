@@ -26,3 +26,22 @@
 .admin-menu button:hover{background:#f4f7ef}
 .admin-menu button svg{color:#77876a}
 @media(max-width:800px){.top-org-copy small{display:none}.top-org-switch{padding:3px 6px}.top-org-copy strong{font-size:10px}}
+
+
+/* Organization switcher — shadcn-style dropdown trigger and menu. */
+.organization-switcher{position:relative;z-index:30;flex:0 0 auto}
+.org-chevron{color:#7e8877;margin-left:2px;flex:0 0 auto;transition:transform .18s ease}
+.org-chevron-open{transform:rotate(180deg)}
+.org-menu-dismiss{position:fixed;inset:0;z-index:1;border:0;background:transparent;cursor:default}
+.org-switcher-menu{position:absolute;top:calc(100% + 8px);left:0;width:272px;z-index:2;padding:7px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 16px 38px #1d28141c;animation:org-menu-in .14s ease-out}
+@keyframes org-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.org-menu-heading{margin:4px 8px 7px;padding:2px 0 7px;border-bottom:1px solid #f0f2ed;color:#92998e;font-size:8px;font-weight:700;letter-spacing:1px}
+.org-option{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:7px 8px;border:0;border-radius:7px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.org-option:hover,.org-option-active{background:#f5f8f0}
+.org-option-avatar{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:8px;background:#edf5e3;color:#527d31;font-size:12px;font-weight:700}
+.org-option-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.org-option-copy strong{font-size:11px;font-weight:700}
+.org-option-copy small{font-size:9px;color:var(--muted)}
+.org-option-check{color:#5d9238;flex:0 0 auto}
+.org-menu-footnote{display:flex;align-items:center;gap:7px;margin:6px 3px 1px;padding:9px 7px 3px;border-top:1px solid #f0f2ed;color:#92998e;font-size:9px}
+@media(max-width:800px){.org-switcher-menu{width:258px;max-width:calc(100vw - 32px)}}
