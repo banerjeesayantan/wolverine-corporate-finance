@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function Error({
   reset,
 }: {
@@ -16,7 +18,7 @@ export default function Error({
         <button className="route-state-action" type="button" onClick={() => reset()}>
           Try again
         </button>
-        <a className="route-state-link" href="/">Return to Overview</a>
+        <Link className="route-state-link" href="/">Return to Overview</Link>
       </div>
     </main>
   );
