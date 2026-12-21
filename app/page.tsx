@@ -531,8 +531,6 @@ function FinancialInsightsPage() {
  const overRows=rows.filter(r=>r.actual+r.committed>r.budget);
  const highRows=rows.filter(r=>r.budget>0&&(r.actual+r.committed)/r.budget>=.85);
  const departmentRank=[...rows].sort((a,b)=>(b.actual+b.committed)/b.budget-(a.actual+a.committed)/a.budget);
- const risk=overRows.length?"High":highRows.length?"Watch":"Stable";
- const riskClass=overRows.length?"critical":highRows.length?"watch":"stable";
  const top=departmentRank[0];
  const topPct=top?Math.round((top.actual+top.committed)/top.budget*100):0;
  const variance=totalBudget-totalActual-totalCommitted;
@@ -543,8 +541,6 @@ function FinancialInsightsPage() {
  ];
  const severityText=(value: string)=>value==="critical"?"Needs review":value==="watch"?"Monitor":"On track";
  return <div className="insights-page">
-  <div className="page-heading"><div><p className="eyebrow">FINANCIAL INTELLIGENCE</p><h1>Financial Insights</h1><p className="page-subtitle">Surface budget pressure, spending concentration, and decisions that deserve attention.</p></div><div className="heading-actions"></div></div>
-  <div className="insights-preview-note"><span/> Rule-based analysis of illustrative sample data · Not an AI forecast</div>
   <section className="insights-controls"><label>Analysis period<select value={period} onChange={e=>setPeriod(e.target.value)}><option>Current quarter</option><option>Previous quarter</option></select></label><label>Department<select value={department} onChange={e=>setDepartment(e.target.value)}><option>All departments</option>{insightSample.map(row=><option key={row.department}>{row.department}</option>)}</select></label><span>Last calculated from preview figures</span></section>
   <section className="insights-summary-grid">
    <article><span>Budget utilization</span><strong>{utilization}%</strong><div className="insights-meter"><i style={{width:Math.min(100,utilization)+"%"}}/></div><small>{formatMoney(totalActual)} actual spend</small></article>
