@@ -215,3 +215,19 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - The Vercel install log reported 7 dependency audit findings (6 moderate, 1 high). Their package-level details have not yet been investigated; do not treat this as a clean dependency audit.
 
 **Status:** Source verification, TypeScript, lint, production build, and Vercel deployment are passing/ready. Overview remains IN PROGRESS until the remaining browser interaction, accessibility, responsive, and dependency-security checks are completed.
+
+
+## 2026-12-21 — Sidebar and Overview header cleanup
+
+### Implemented
+- Hid the vertical scrollbar in the collapsed desktop sidebar while preserving scroll access to navigation items when the viewport is too short.
+- Renamed the sidebar's duplicate “ORGANIZATION” group heading to “MANAGEMENT”; the top-bar organization switcher remains the single organization selector, while Departments, Team & Access, Project Budgets, Vendor Management, and Settings remain navigable under Management.
+- Removed the global “Search anything… Ctrl / K” control and its unused search palette/keyboard shortcut from the top bar.
+- Removed the top-bar “SB” profile avatar.
+- Removed the Overview-only illustrative-data banner as requested. Sample data is still identified in the relevant page content and footer so the preview does not imply a live financial connection.
+
+### Verification
+- Source-level changes were applied to the existing feature branch. Browser visual and interaction checks have not yet been performed.
+- TypeScript, lint, and production build must be rerun by CI for this commit.
+
+**Status:** Requested UI cleanup committed; Overview remains IN PROGRESS pending full browser and responsive verification.
