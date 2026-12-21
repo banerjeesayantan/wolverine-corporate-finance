@@ -328,3 +328,68 @@ td{color:#b5c0ae}
 .ai-status i{background:#789f49}
 .ai-page-heading h1 span,.page-heading h1 span{color:#7fa64d}
 .status-pill.green{background:#293b25;color:#a3c979}
+
+
+/* Global dark interaction states: no white hover surfaces anywhere in the workspace. */
+.app-shell button:hover,
+.app-shell button:focus-visible,
+.app-shell [role="button"]:hover,
+.app-shell [role="button"]:focus-visible,
+.app-shell a:hover,
+.app-shell a:focus-visible,
+.app-shell select:hover,
+.app-shell select:focus-visible{
+  background-color:#263126;
+  border-color:#46583b;
+  color:#e6efdf;
+}
+.app-shell .button-primary:hover,
+.app-shell .button-primary:focus-visible{
+  background-color:#91b84d;
+  border-color:#91b84d;
+  color:#14200f;
+}
+.app-shell .button-primary:hover svg,
+.app-shell .button-primary:focus-visible svg{color:#14200f}
+.app-shell .nav-item:hover,
+.app-shell .nav-item:focus-visible,
+.app-shell .profile-row:hover,
+.app-shell .sidebar-collapse-toggle:hover,
+.app-shell .icon-button:hover{
+  background-color:#263126;
+  border-color:#3b4b36;
+  color:#e6efdf;
+}
+.app-shell .org-option:hover,
+.app-shell .org-option-active,
+.app-shell .admin-menu button:hover,
+.app-shell .period-menu button:hover,
+.app-shell .ai-prompt-grid button:hover{
+  background-color:#293724;
+  border-color:#46583b;
+  color:#e6efdf;
+}
+.app-shell .search-trigger:hover,
+.app-shell .search-trigger:focus-visible,
+.app-shell .search-trigger kbd{
+  background-color:#141b16;
+  border-color:#3b493a;
+  color:#c4d0bd;
+}
+.app-shell .metric-card:hover,
+.app-shell .panel:hover,
+.app-shell .help-card:hover,
+.app-shell .ai-info-card:hover,
+.app-shell .ai-chat-panel:hover{
+  background-color:#1b241d;
+  border-color:#354334;
+}
+.app-shell .button-secondary:hover,
+.app-shell .select-button:hover,
+.app-shell .org-switch:hover,
+.app-shell .top-org-switch:hover{
+  background-color:#293724;
+  border-color:#46583b;
+  color:#e6efdf;
+}
+.app-shell button:disabled:hover{background-color:inherit;border-color:inherit;color:inherit}
