@@ -106,3 +106,28 @@
     left:260px;
   }
 }
+
+
+/* Refine collapsed-sidebar hover: keep the control aligned with the logo. */
+@media(min-width:801px){
+  .sidebar{transition:width .13s ease,flex-basis .13s ease,padding .13s ease}
+  .sidebar:not(.sidebar-collapsed) .sidebar-collapse-toggle{
+    display:grid!important;
+    position:static;
+    top:auto;
+    right:auto;
+    margin-left:auto;
+    box-shadow:none;
+  }
+  .sidebar-collapsed .sidebar-collapse-toggle{display:none!important}
+  .sidebar-collapsed:hover .sidebar-collapse-toggle{
+    display:grid!important;
+    position:static;
+    top:auto;
+    right:auto;
+    margin-left:auto;
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+  }
+}
