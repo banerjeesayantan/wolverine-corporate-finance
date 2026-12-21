@@ -339,6 +339,7 @@ function ApprovalsPage(){
  const [priority,setPriority]=useState("All priorities");
  const [selected,setSelected]=useState<string|null>(null);
  const [comment,setComment]=useState("");
+ const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});
  const [notice,setNotice]=useState("");
  const visible=items.filter(x=>(x.id+" "+x.title+" "+x.requester+" "+x.department).toLowerCase().includes(query.toLowerCase())&&(status==="All statuses"||x.status===status)&&(type==="All types"||x.type===type)&&(priority==="All priorities"||x.priority===priority));
  const pending=items.filter(x=>x.status==="Pending").length;
@@ -559,7 +560,7 @@ function FinancialInsightsPage() {
   {id:"concentration",severity:topPct>=85?"watch":"stable",label:"Department exposure",title:top?top.department+" is closest to its allocation limit":"No department data available",evidence:top?topPct+"% of budget consumed including commitments":"No matching departments",action:"Ask the budget owner to validate remaining planned work and upcoming purchases.",detail:"Department exposure compares actual plus committed spend with the selected department budget. It is a screening signal, not an automatic spending restriction."},
   {id:"overrun",severity:overRows.length?"critical":highRows.length?"watch":"stable",label:"Potential overrun",title:overRows.length?overRows.length+" department(s) exceed their allocation":highRows.length?highRows.length+" department(s) are above 85% utilization":"No immediate allocation breach detected",evidence:overRows.length?overRows.map(r=>r.department).join(", "):highRows.length?highRows.map(r=>r.department).join(", "):"All selected departments are below the watch threshold",action:"Validate forecast assumptions and consider a budget transfer or formal reforecast.",detail:"The watch threshold is 85% of allocation. A breach occurs when actual plus committed spend exceeds budget. Thresholds are illustrative and configurable in a production policy engine."}
  ];
- const severityText=value=>value==="critical"?"Needs review":value==="watch"?"Monitor":"On track";
+ const severityText=(value: string)=>value==="critical"?"Needs review":value==="watch"?"Monitor":"On track";
  return <div className="insights-page">
   <div className="page-heading"><div><p className="eyebrow">FINANCIAL INTELLIGENCE</p><h1>Financial Insights</h1><p className="page-subtitle">Surface budget pressure, spending concentration, and decisions that deserve attention.</p></div><div className="heading-actions"><span className={"insights-overall-status "+riskClass}><i/>{risk==="High"?"Elevated risk":risk==="Watch"?"Monitor closely":"Within thresholds"}</span></div></div>
   <div className="insights-preview-note"><span/> Rule-based analysis of illustrative sample data · Not an AI forecast</div>
