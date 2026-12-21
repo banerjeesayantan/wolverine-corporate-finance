@@ -1018,7 +1018,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .settings-save-note,
 .overview-utilization-visual > p,
 .page-footer > span:last-child,
-.department-foot > span:last-child{display:none!important}
+.department-foot > span:last-child,
+.insights-controls > span{display:none!important}
 
 /* Sidebar links retain the same button-like visual treatment. */
 .nav-item{text-decoration:none;color:inherit}
