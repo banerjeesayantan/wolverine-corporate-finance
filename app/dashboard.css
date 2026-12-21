@@ -1019,3 +1019,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .overview-utilization-visual > p,
 .page-footer > span:last-child,
 .department-foot > span:last-child{display:none!important}
+
+/* Sidebar links retain the same button-like visual treatment. */
+.nav-item{text-decoration:none;color:inherit}
