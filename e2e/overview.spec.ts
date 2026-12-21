@@ -61,7 +61,7 @@ test("Overview actions navigate to the correct pages and browser Back returns", 
 
   await page.getByRole("button", { name: /View all/ }).click();
   await expect(page).toHaveURL(/\/expenses$/);
-  await expect(page.getByRole("heading", { name: "Expenses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Expense Management" })).toBeVisible();
 });
 
 test("mobile navigation opens and routes correctly", async ({ page }) => {
