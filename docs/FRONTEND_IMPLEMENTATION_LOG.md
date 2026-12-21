@@ -189,3 +189,29 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Financial data remains illustrative; no backend, live integrations, or organization-specific data isolation were added.
 
 **Status:** TypeScript, lint, and production build are now verified as passing. Overview remains IN PROGRESS until browser, accessibility, responsive, and full interaction acceptance checks are complete.
+
+
+## 2026-12-21 — Overview shared-state, accessibility, and hydration pass
+
+### Implemented
+- Lifted the illustrative notification inbox state to the dashboard shell so read/unread changes survive navigation between pages during the current browser session.
+- Made the top-bar notification dot conditional on the actual unread count and exposed that count in the button's accessible name.
+- Replaced the static Approvals sidebar badge with the same pending-request count used by the Overview KPI.
+- Changed the organization switcher to a keyboard-friendly group of native buttons with pressed state, rather than claiming ARIA menu behavior without arrow-key navigation.
+- Scoped the expense filter's aria-controls reference to the open state.
+- Moved browser-local date and greeting calculation into a mount effect to avoid server/client hydration mismatches caused by timezone differences.
+
+### Verification
+- Source checks confirmed the shared notification state, unread count, dynamic Approvals badge, organization choice semantics, conditional filter control reference, and client-local date/greeting behavior.
+- GitHub Actions run 50802527641 completed successfully on commit 4bb3f87bcef45a270b73076fc225ae0f8096ebf9:
+  - TypeScript: PASS
+  - ESLint: PASS
+  - Production build: PASS
+- Vercel preview deployment dpl_FXb43aG32vfoB5NF5s7fFYGwZbKx reached READY for the same commit. Preview URL: https://wolverine-corporate-finance-9e1ckmp1j.vercel.app
+
+### Still outstanding for Overview acceptance
+- The deployment is ready, but no interactive browser session or screenshot-based visual review has been performed in this work session.
+- Search/filter keyboard behavior, CSV download, sidebar collapse/mobile navigation, and responsive visual appearance still need direct browser verification at phone, tablet, laptop, and desktop widths.
+- The Vercel install log reported 7 dependency audit findings (6 moderate, 1 high). Their package-level details have not yet been investigated; do not treat this as a clean dependency audit.
+
+**Status:** Source verification, TypeScript, lint, production build, and Vercel deployment are passing/ready. Overview remains IN PROGRESS until the remaining browser interaction, accessibility, responsive, and dependency-security checks are completed.
