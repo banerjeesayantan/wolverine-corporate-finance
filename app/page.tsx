@@ -72,12 +72,11 @@ function SearchPalette({ onClose, onNavigate }: { onClose: () => void; onNavigat
   </div>;
 }
 
-function MetricCard({ title, value, change, note, icon: Icon, positive = true }: { title: string; value: string; change: string; note: string; icon: React.ElementType }) {
+function MetricCard({ title, value, change, note, icon: Icon }: { title: string; value: string; change: string; note: string; icon: React.ElementType }) {
   return <div className="metric-card"><div className="metric-top"><span>{title}</span><div className="metric-icon"><Icon size={17}/></div></div><div className="metric-value">{value}</div><div className="metric-foot"><span className="change neutral">{change}</span><span>{note}</span></div></div>;
 }
 
 function BudgetChart() {
-  const values = [42, 49, 45, 58, 54, 61, 57, 68, 63, 72, 69, 82];
   return <div className="chart-wrap"><div className="chart-y-labels"><span>$500k</span><span>$375k</span><span>$250k</span><span>$125k</span><span>$0</span></div><div className="chart-main"><div className="chart-grid"><i/><i/><i/><i/><i/></div><svg viewBox="0 0 640 190" preserveAspectRatio="none" className="chart-svg" role="img" aria-label="Illustrative budget utilization trend"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#c8f36a" stopOpacity=".35"/><stop offset="100%" stopColor="#c8f36a" stopOpacity="0"/></linearGradient></defs><path d="M0 145 C35 138 45 128 80 132 S130 112 160 120 S210 105 240 111 S290 88 320 98 S370 78 400 84 S450 68 480 77 S530 45 560 57 S610 30 640 23 L640 190 L0 190Z" fill="url(#area)"/><path d="M0 145 C35 138 45 128 80 132 S130 112 160 120 S210 105 240 111 S290 88 320 98 S370 78 400 84 S450 68 480 77 S530 45 560 57 S610 30 640 23" fill="none" stroke="#78b83d" strokeWidth="3" strokeLinecap="round"/></svg><div className="chart-x-labels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></div>;
 }
 
