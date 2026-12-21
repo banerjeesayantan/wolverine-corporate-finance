@@ -36,8 +36,8 @@ export function OrganizationSwitcher({
         type="button"
         className="top-org-switch"
         aria-label={`Switch organization. Current organization: ${activeOrganization.name}`}
-        aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={open ? "organization-switcher-options" : undefined}
         onClick={() => setOpen((current) => !current)}
       >
         <span className="org-avatar">{activeOrganization.initials}</span>
@@ -57,15 +57,14 @@ export function OrganizationSwitcher({
             tabIndex={-1}
             onClick={() => setOpen(false)}
           />
-          <div className="org-switcher-menu" role="menu" aria-label="Organizations">
+          <div id="organization-switcher-options" className="org-switcher-menu" role="group" aria-label="Organizations">
             <p className="org-menu-heading">SWITCH ORGANIZATION</p>
             {organizations.map((organization) => {
               const selected = organization.id === activeOrganization.id;
               return (
                 <button
                   type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
+                  aria-pressed={selected}
                   className={selected ? "org-option org-option-active" : "org-option"}
                   key={organization.id}
                   onClick={() => {
