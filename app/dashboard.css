@@ -884,3 +884,15 @@ td{color:#b5c0ae}
 .admin-menu button:disabled{opacity:.5;cursor:not-allowed}
 .change.neutral{color:#a8c58b;background:#263326}
 @media(max-width:600px){.overview-search-backdrop{padding:8vh 10px 16px}.overview-search-dialog{max-height:80vh}.overview-search-results{max-height:calc(80vh - 105px)}}
+
+
+/* Overview header fit at narrow phone widths */
+@media(max-width:520px){
+  .top-org-copy small{display:none}
+  .top-org-switch{gap:7px;max-width:158px}
+  .top-org-copy{overflow:hidden}
+  .top-org-copy strong{overflow:hidden;text-overflow:ellipsis}
+  .top-profile,.top-divider{display:none}
+  .top-actions{flex:0 0 auto}
+  .topbar{gap:9px;padding-right:12px;padding-left:12px}
+}
