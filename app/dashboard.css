@@ -999,3 +999,13 @@ input,textarea,select{background:#171e19;color:#e7eee4;border-color:#394438}
 input::placeholder,textarea::placeholder{color:#879383}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #a8cf58;outline-offset:2px}
 @media(max-width:800px){.sidebar{background:#141a15}}
+
+
+/* Collapsed sidebar: keep the icon rail clean without a visible scrollbar. */
+@media(min-width:801px){
+  .sidebar-collapsed .nav-scroll{
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .sidebar-collapsed .nav-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+}
