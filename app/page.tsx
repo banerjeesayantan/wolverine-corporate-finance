@@ -31,7 +31,7 @@ const expenses = [
 
 function Sidebar({ open, onClose, collapsed, onToggleCollapse }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void }) {
   const [adminOpen, setAdminOpen] = useState(false);
-  const handleBrandToggle = () => onToggleCollapse();
+  const handleBrandToggle = () => { if (collapsed) onToggleCollapse(); };
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
