@@ -307,3 +307,24 @@ td{color:#b5c0ae}
 @media(max-width:800px){
   .sidebar.sidebar-open{box-shadow:12px 0 35px #0009}
 }
+
+
+/* Dark-mode polish: darker green accents and a fully dark search shortcut key. */
+:root{
+  --lime:#a8cf58;
+  --green:#789f49;
+}
+.search-trigger kbd{
+  background:#141b16;
+  border-color:#344034;
+  color:#aebba7;
+}
+.brand-mark,.ai-composer button,.button-primary{background:var(--lime);border-color:var(--lime)}
+.brand-mark,.ai-composer button,.button-primary,.button-primary svg{color:#172014}
+.preview-banner strong,.nav-item.active svg,.org-option-check,.ai-human-note,
+.ai-human-note strong{color:var(--lime)}
+.change.positive,.text-link{color:#91bb62}
+.chart-legend i{background:#91b85c}
+.ai-status i{background:#789f49}
+.ai-page-heading h1 span,.page-heading h1 span{color:#7fa64d}
+.status-pill.green{background:#293b25;color:#a3c979}
