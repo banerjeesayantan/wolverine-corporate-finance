@@ -162,3 +162,30 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Annual utilization visual styling: d33e763a1e83b10cdcaf6d76a738d91392848eda
 
 **Status:** Overview remains IN PROGRESS. Source-level checks passed for this slice; runtime and full-page acceptance checks are still pending.
+
+
+## 2026-12-21 — Frontend CI and compile/lint corrections
+
+### Implemented
+- Added a GitHub Actions workflow to run TypeScript, ESLint, and the production build on pushes to main, feature, and fix branches, and on pull requests targeting main.
+- Added an explicit Next.js ESLint configuration and pinned compatible ESLint dependencies so lint runs non-interactively in CI.
+- Fixed missing local approval-review note state and added an explicit type for the Financial Insights severity label.
+- Replaced plain anchor navigation in the route error and not-found states with Next.js Link components.
+- Escaped the apostrophe in the Notifications empty state to satisfy the configured React lint rules.
+
+### Verification
+- GitHub Actions run 50802069203 completed successfully on commit 98cea899f9a1d206465eead83081c318ecfb7f76.
+- Dependency installation: PASS.
+- TypeScript check: PASS.
+- ESLint: PASS.
+- Next.js production build: PASS.
+- Run details: https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/50802069203
+
+### Still outstanding for Overview acceptance
+- No browser-based interaction test or visual review has been performed.
+- CSV download behavior, search/filter focus handling with assistive technology, and Back/Forward navigation still need manual browser verification.
+- Responsive appearance at narrow phone, tablet, laptop, and desktop widths still needs visual QA.
+- No component or end-to-end test suite is configured yet.
+- Financial data remains illustrative; no backend, live integrations, or organization-specific data isolation were added.
+
+**Status:** TypeScript, lint, and production build are now verified as passing. Overview remains IN PROGRESS until browser, accessibility, responsive, and full interaction acceptance checks are complete.
