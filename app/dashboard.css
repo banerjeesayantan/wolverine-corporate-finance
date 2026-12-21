@@ -67,3 +67,26 @@
 .sidebar-collapsed .profile-row{justify-content:center;padding-left:0;padding-right:0}
 .sidebar-collapsed .profile-copy,.sidebar-collapsed .admin-chevron{display:none}
 @media(max-width:800px){.sidebar-collapse-toggle{display:none}.nav-scroll{margin-top:25px}.sidebar-collapsed{width:252px;flex-basis:252px;padding-left:15px;padding-right:15px}.sidebar-collapsed .brand{justify-content:flex-start;gap:9px;padding:0 8px}.sidebar-collapsed .brand>span{display:inline}.sidebar-collapsed .sidebar-collapse-toggle{display:none}.sidebar-collapsed .nav-label{display:block}.sidebar-collapsed .nav-item{justify-content:flex-start;gap:12px;padding:0 11px}.sidebar-collapsed .nav-item>span{display:inline}.sidebar-collapsed .help-card{justify-content:flex-start;padding:11px 9px}.sidebar-collapsed .help-card>div:nth-child(2),.sidebar-collapsed .help-card>svg{display:initial}.sidebar-collapsed .profile-row{justify-content:flex-start}.sidebar-collapsed .profile-copy,.sidebar-collapsed .admin-chevron{display:initial}}
+
+
+/* Compact sidebar: expand on pointer hover, with no visible toggle control. */
+@media(min-width:801px){
+  .sidebar{transition:width .16s ease,flex-basis .16s ease,padding .16s ease}
+  .sidebar-collapse-toggle{display:none!important}
+  .sidebar-collapsed:hover{width:252px;flex-basis:252px;padding-left:15px;padding-right:15px}
+  .sidebar-collapsed:hover .brand{justify-content:flex-start;gap:8px;padding:0 8px}
+  .sidebar-collapsed:hover .brand>span{display:inline}
+  .sidebar-collapsed:hover .nav-label{display:block}
+  .sidebar-collapsed:hover .nav-group{margin-bottom:25px}
+  .sidebar-collapsed:hover .nav-item{justify-content:flex-start;gap:12px;padding:0 11px}
+  .sidebar-collapsed:hover .nav-item>span{display:inline}
+  .sidebar-collapsed:hover .help-card{justify-content:flex-start;padding:11px 9px}
+  .sidebar-collapsed:hover .help-card>div:nth-child(2),
+  .sidebar-collapsed:hover .help-card>svg{display:initial}
+  .sidebar-collapsed:hover .profile-row{justify-content:flex-start;padding-left:3px;padding-right:3px}
+  .sidebar-collapsed:hover .profile-copy,
+  .sidebar-collapsed:hover .admin-chevron{display:initial}
+}
+@media(max-width:800px){
+  .sidebar{transition:transform .16s ease}
+}
