@@ -136,3 +136,29 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Organization-switcher keyboard accessibility: `184f936849243ef3f768bd897f76ab7ed2aa871f`
 
 **Status:** Overview functionality is substantially implemented and source-checked. Step 1 is not yet marked PASS because runtime, type, build, accessibility, and responsive verification are still outstanding.
+
+
+## 2026-12-21 — Overview data-integrity and keyboard refinement
+
+### Implemented
+- Replaced the decorative monthly SVG curve with an accessible annual utilization bar calculated from the actual illustrative department allocation totals. The Overview has annual aggregate figures only; it no longer implies that a monthly transaction history exists.
+- Changed the Pending approvals KPI from a hardcoded count to a value derived from the current illustrative approval queue.
+- Added Escape dismissal and focus restoration to the Recent expenses status filter, with menu semantics and selected-state announcements.
+- Added responsive styling for the annual utilization visual.
+
+### Source verification
+- Re-fetched app/page.tsx and app/dashboard.css from the branch after both commits.
+- Confirmed the fabricated monthly curve is absent and the utilization graphic receives the computed ratio.
+- Confirmed the pending-approval KPI is derived from records with status equal to Pending.
+- Confirmed the expense filter supports Escape, returns focus to its trigger, and exposes menu item selection state.
+- Confirmed the utilization visual has a narrow-screen style.
+
+### Not yet verified
+- TypeScript, lint, production build, browser runtime, keyboard testing with assistive technology, and visual QA remain unverified.
+- This change does not add a monthly time series or live finance integration. The chart is explicitly an annual aggregate preview.
+
+### Commits
+- Data-integrity and filter keyboard refinement: 51a4f56f11ca19afbd6a4d9414dc914b66fc5db0
+- Annual utilization visual styling: d33e763a1e83b10cdcaf6d76a738d91392848eda
+
+**Status:** Overview remains IN PROGRESS. Source-level checks passed for this slice; runtime and full-page acceptance checks are still pending.
