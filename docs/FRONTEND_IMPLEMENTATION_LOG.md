@@ -276,3 +276,35 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Changes remain on `feat/organization-switcher`; nothing was merged to `main`.
 
 **Status:** STEP 1 — PASS for frontend implementation and automated browser acceptance. Vercel preview refresh remains blocked by the platform's 24-hour deployment limit.
+
+
+## 2026-12-21 — Step 2 Budgets implementation
+
+### Implemented
+- Reworked the Budgets workspace heading and summary to distinguish approved department allocations from draft requests.
+- Corrected allocation accounting: the organization roll-up is excluded from department totals, and draft budgets do not inflate approved allocation, spend, or available-balance figures.
+- Reconciled the current illustrative figures to $2,450,000 approved allocation, $1,433,000 actual spend, and $1,017,000 available.
+- Limited allocation-health meters to active department budgets and exposed meter semantics to assistive technology.
+- Added status filtering alongside department filtering and search, plus a clear-filters recovery action.
+- Added CSV export for the currently visible register rows, with escaped fields and an explicitly illustrative filename.
+- Hardened draft creation with positive whole-dollar validation, length limits, duplicate-name protection within a department, and a clear local-only outcome.
+- Added accessible create/detail dialogs, Escape dismissal, and explicit labels for record detail actions.
+- Added browser acceptance coverage for financial reconciliation, draft creation, duplicate handling, filters, details, CSV export, and responsive overflow.
+- Added a typed future API contract covering budget resources, read endpoints, draft mutations, currency precision, roll-up semantics, concurrency, permissions, and UI states.
+
+### Current boundary
+- This is frontend-only. Budgets remain illustrative fixtures and new drafts exist only in browser memory; refresh resets them.
+- No API routes, database, authentication, approval execution, persistence, or organization-level data isolation were implemented.
+- Committed-spend values are not present in the current fixture model; current available balance is allocation minus actual spend.
+
+### Commits
+- Budgets interactions and data integrity: `8889798461a804e2c93c6f89cf4f52e395e16c9e`
+- Budget browser acceptance tests: `c5d675674f4149f89c2c0c54f0afbf2d8050a005`
+- Future Budgets API contract: `fe5d7edc40721496d27017a74ab8eb7143aff753`
+
+### Verification still pending
+- TypeScript, ESLint, production build, and Playwright browser acceptance must pass on the final Step 2 commit.
+- Manual visual review of the Budgets page at phone, tablet, and desktop widths remains required.
+- No Step 2 PASS should be announced until the final validation run is green and all page-level acceptance checks are reviewed.
+
+**Status:** Step 2 — IN PROGRESS.
