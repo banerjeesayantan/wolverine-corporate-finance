@@ -907,3 +907,95 @@ td{color:#b5c0ae}
 .overview-utilization-scale{display:flex;justify-content:space-between;color:#879383;font-size:9px}
 .overview-utilization-visual>p{margin:5px 0 0;color:#879383;font-size:9px;line-height:1.5}
 @media(max-width:520px){.overview-utilization-visual{min-height:145px;padding:14px 2px}.overview-utilization-heading strong{font-size:22px}}
+
+
+/* Unified dark workspace theme — keep green for actions and meaningful status only. */
+:root{--ink:#e7eee4;--muted:#9ba795;--line:#303b31;--lime:#a8cf58;--green:#83ad48;--surface:#171e19;--canvas:#101411}
+.app-shell{background:#101411;color:#e7eee4}
+.sidebar{background:#141a15;border-color:#303b31;color:#e7eee4}
+.brand{color:#e7eee4}
+.brand-mark{background:#263326;color:#c0df83}
+.brand-ai{color:#9ba795}
+.org-switch{background:#1b241d;border-color:#303b31;color:#e7eee4}
+.org-avatar{background:#293a25;color:#b8d49b}
+.org-copy span,.profile-copy span{color:#9ba795}
+.nav-label{color:#879383}
+.nav-item{color:#aebba7}
+.nav-item svg{color:#879383}
+.nav-item:hover,.icon-button:hover{background:#202a21;color:#edf4e7}
+.nav-item.active{background:#263326;color:#dce8d2}
+.nav-item.active svg{color:#a8cf58}
+.nav-count{background:#293a25;color:#c0df83}
+.active-subtle{background:#1b261d}
+.subnav{border-color:#303b31}
+.subnav span{color:#9ba795}
+.help-card{background:#171e19;border-color:#303b31;color:#e7eee4}
+.help-icon{background:#263326;color:#a8cf58}
+.help-card span,.help-card>svg{color:#9ba795}
+.profile-row{border-color:#303b31}
+.profile-avatar,.top-profile{background:#293a25;color:#c0df83}
+.topbar{background:#141a15;border-color:#303b31;color:#e7eee4}
+.breadcrumbs{color:#9ba795}
+.breadcrumbs strong{color:#e7eee4}
+.icon-button{color:#aebba7}
+.search-trigger{background:#1b241d;border-color:#394438;color:#aebba7}
+.search-trigger kbd{background:#202a21;border-color:#394438;color:#c5d2ba}
+.notification-button i{border-color:#141a15}
+.preview-banner{background:#1b261d;border-color:#354334;color:#b8c4b0}
+.preview-banner strong{color:#c0df83}
+.preview-banner button{color:#aebba7}
+.eyebrow,.page-subtitle,.metric-top,.metric-foot,.panel-header p{color:#9ba795}
+.page-heading h1{color:#e7eee4}
+.page-heading h1 span{color:#a8cf58}
+.button-primary{background:#a8cf58;border-color:#a8cf58;color:#101411}
+.button-primary svg{color:#101411}
+.button-secondary{background:#1b241d;border-color:#394438;color:#dce5d5}
+.button-secondary:hover{background:#263326;border-color:#46583b}
+.metric-card,.panel{background:#171e19;border-color:#303b31;color:#e7eee4}
+.metric-icon{background:#263326;color:#a8cf58}
+.metric-value,.chart-summary strong,.allocation-total strong{color:#edf4e7}
+.select-button,.period-menu{background:#1b241d;border-color:#394438;color:#dce5d5}
+.period-menu button{background:#1b241d;color:#dce5d5}
+.period-menu button:hover{background:#263326}
+.chart-summary span,.allocation-total span,.chart-legend{color:#9ba795}
+.chart-grid i{border-color:#303b31}
+.chart-y-labels,.chart-x-labels{color:#879383}
+.allocation-item>div:first-child{color:#aebba7}
+.allocation-item strong{color:#e7eee4}
+.progress-track{background:#303b31}
+.progress-track .dark{background:#53634c}
+.progress-track .pale{background:#46583b}
+.text-link{color:#b8d49b}
+.text-link:hover{color:#d0e6aa}
+table{color:#dce5d5}
+thead{background:#1b241d}
+th{color:#9ba795}
+td{border-color:#303b31;color:#c5d2ba}
+.expense-id,.employee-cell,.amount-cell{color:#e7eee4}
+.employee-avatar{background:#263326;color:#c5d2ba}
+.status-pill.amber{background:#3a3020;color:#e7bd72}
+.status-pill.green{background:#293a25;color:#b8d49b}
+.status-pill.blue{background:#202c3a;color:#a8c5e6}
+.row-more{color:#9ba795}
+.page-footer{color:#879383}
+.page-footer i{background:#83ad48}
+.top-org-switch{background:#1b241d;border-color:#303b31;color:#e7eee4}
+.top-org-copy strong{color:#e7eee4}
+.top-org-copy small{color:#9ba795}
+.top-org-switch>svg{color:#9ba795}
+.admin-menu{background:#171e19;border-color:#303b31;color:#e7eee4}
+.admin-menu p{color:#9ba795}
+.admin-menu button{color:#c5d2ba}
+.admin-menu button:hover{background:#263326}
+.org-switcher-menu{background:#171e19;border-color:#394438;color:#e7eee4}
+.org-menu-heading,.org-menu-footnote{color:#9ba795}
+.org-option{color:#dce5d5}
+.org-option:hover,.org-option-active{background:#263326}
+.org-option-copy strong{color:#e7eee4}
+.org-option-copy small{color:#9ba795}
+.org-option-avatar{background:#293a25;color:#b8d49b}
+.org-option-check{color:#a8cf58}
+input,textarea,select{background:#171e19;color:#e7eee4;border-color:#394438}
+input::placeholder,textarea::placeholder{color:#879383}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #a8cf58;outline-offset:2px}
+@media(max-width:800px){.sidebar{background:#141a15}}
