@@ -22,3 +22,20 @@ body {
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; }
 ::selection { background: #dff5b5; color: #151815; }
+
+/* Shared App Router states — kept consistent with the current application tokens. */
+.route-state{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--background);color:var(--foreground);font-family:Arial,Helvetica,sans-serif}
+.route-state-card{width:min(100%,430px);display:flex;align-items:center;flex-direction:column;gap:13px;padding:36px 28px;border:1px solid var(--border);border-radius:16px;background:var(--surface);text-align:center;box-shadow:0 18px 55px #10180c0a}
+.route-state-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#202820;color:#d7e9bd;font-weight:800;font-size:21px}
+.route-state-eyebrow{margin:10px 0 0;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1.2px}
+.route-state-card h1{margin:0;color:var(--foreground);font-size:23px;letter-spacing:-.5px}
+.route-state-card p:not(.route-state-eyebrow){margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.route-state-action{min-height:40px;display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:0 16px;border:1px solid #263326;border-radius:8px;background:#263326;color:#fff;text-decoration:none;font-size:12px;font-weight:700;cursor:pointer}
+.route-state-link{color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.route-state-spinner{width:24px;height:24px;margin-top:7px;border:2px solid var(--border);border-top-color:var(--accent-strong);border-radius:50%;animation:route-spin .8s linear infinite}
+.route-skeleton{width:100%;display:grid;gap:8px;margin-top:8px}
+.route-skeleton i{height:8px;border-radius:8px;background:var(--border);animation:route-pulse 1.3s ease-in-out infinite}
+.route-skeleton i:nth-child(2){width:82%}.route-skeleton i:nth-child(3){width:61%}
+@keyframes route-spin{to{transform:rotate(360deg)}}
+@keyframes route-pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.route-state-spinner,.route-skeleton i{animation:none}}
