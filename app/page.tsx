@@ -395,7 +395,10 @@ function ExpenseManagementPage(){
  const [description,setDescription]=useState("");
  const [receiptName,setReceiptName]=useState("");
  const [notice,setNotice]=useState("");
- const reviewTriggerRef=useRef<HTMLButtonElement|null>(null);\n const submitTriggerRef=useRef<HTMLButtonElement|null>(null);\n const formatExpenseMoney=(value:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);\n const closeSubmit=()=>{setShowSubmit(false);submitTriggerRef.current?.focus();};
+ const reviewTriggerRef=useRef<HTMLButtonElement|null>(null);
+ const submitTriggerRef=useRef<HTMLButtonElement|null>(null);
+ const formatExpenseMoney=(value:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
+ const closeSubmit=()=>{setShowSubmit(false);submitTriggerRef.current?.focus();};
  const hasFilters=Boolean(query.trim())||department!=="All departments"||status!=="All statuses"||category!=="All categories";
  const policyFlags=(item:typeof initialManagedExpenses[number])=>{
   const flags:string[]=[];
