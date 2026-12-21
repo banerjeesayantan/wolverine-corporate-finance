@@ -45,3 +45,25 @@
 .org-option-check{color:#5d9238;flex:0 0 auto}
 .org-menu-footnote{display:flex;align-items:center;gap:7px;margin:6px 3px 1px;padding:9px 7px 3px;border-top:1px solid #f0f2ed;color:#92998e;font-size:9px}
 @media(max-width:800px){.org-switcher-menu{width:258px;max-width:calc(100vw - 32px)}}
+
+
+/* Sidebar header control and breathing room before WORKSPACE navigation. */
+.brand{width:100%;gap:8px}
+.sidebar-collapse-toggle{margin-left:auto;width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border:1px solid transparent;border-radius:7px;background:transparent;color:#818a79;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.sidebar-collapse-toggle:hover{background:#f3f6ef;border-color:#e8ece4;color:#3f5730}
+.nav-scroll{margin-top:30px}
+.sidebar-collapsed{width:76px;flex-basis:76px;padding-left:10px;padding-right:10px}
+.sidebar-collapsed .brand{padding:0;justify-content:center;gap:0}
+.sidebar-collapsed .brand>span{display:none}
+.sidebar-collapsed .brand-mark{flex:0 0 27px}
+.sidebar-collapsed .sidebar-collapse-toggle{position:absolute;top:62px;right:23px;width:27px;height:27px;background:#fff;border-color:var(--line);box-shadow:0 2px 6px #1d28140a}
+.sidebar-collapsed .nav-label{display:none}
+.sidebar-collapsed .nav-group{margin-bottom:18px}
+.sidebar-collapsed .nav-item{justify-content:center;gap:0;padding:0}
+.sidebar-collapsed .nav-item>span{display:none}
+.sidebar-collapsed .nav-item svg{flex:0 0 auto}
+.sidebar-collapsed .help-card{justify-content:center;padding:9px 0}
+.sidebar-collapsed .help-card>div:nth-child(2),.sidebar-collapsed .help-card>svg{display:none}
+.sidebar-collapsed .profile-row{justify-content:center;padding-left:0;padding-right:0}
+.sidebar-collapsed .profile-copy,.sidebar-collapsed .admin-chevron{display:none}
+@media(max-width:800px){.sidebar-collapse-toggle{display:none}.nav-scroll{margin-top:25px}.sidebar-collapsed{width:252px;flex-basis:252px;padding-left:15px;padding-right:15px}.sidebar-collapsed .brand{justify-content:flex-start;gap:9px;padding:0 8px}.sidebar-collapsed .brand>span{display:inline}.sidebar-collapsed .sidebar-collapse-toggle{display:none}.sidebar-collapsed .nav-label{display:block}.sidebar-collapsed .nav-item{justify-content:flex-start;gap:12px;padding:0 11px}.sidebar-collapsed .nav-item>span{display:inline}.sidebar-collapsed .help-card{justify-content:flex-start;padding:11px 9px}.sidebar-collapsed .help-card>div:nth-child(2),.sidebar-collapsed .help-card>svg{display:initial}.sidebar-collapsed .profile-row{justify-content:flex-start}.sidebar-collapsed .profile-copy,.sidebar-collapsed .admin-chevron{display:initial}}
