@@ -4,15 +4,15 @@ import { useState } from "react";
 import "./dashboard.css";
 import { OrganizationSwitcher, type OrganizationOption } from "../components/organization-switcher";
 import {
-  ArrowDownRight, ArrowUpRight, Bell, Building2, CalendarDays, Check,
+  ArrowDownRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, CreditCard,
   Download, Ellipsis, FileText, Filter, LayoutDashboard, LogOut, Menu,
-  PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
+  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
 } from "lucide-react";
 
 const navGroups = [
   { label: "WORKSPACE", items: [{ label: "Overview", icon: LayoutDashboard, active: true }, { label: "Budgets", icon: Wallet }, { label: "Expenses", icon: CreditCard }, { label: "Approvals", icon: ShieldCheck }] },
-  { label: "INTELLIGENCE", items: [{ label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] },
+  { label: "INTELLIGENCE", items: [{ label: "AI Personal Assistant", icon: Bot }, { label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] },
   { label: "ORGANIZATION", items: [{ label: "Departments", icon: Building2 }] }
 ];
 
@@ -29,15 +29,15 @@ const expenses = [
   { id: "EXP-2045", person: "Demi Wilkinson", initials: "DW", department: "Operations", category: "Office", date: "Dec 16, 2026", amount: "$425.00", status: "In review", tone: "blue" }
 ];
 
-function Sidebar({ open, onClose, collapsed, onToggleCollapse }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void }) {
+function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void }) {
   const [adminOpen, setAdminOpen] = useState(false);
   const handleBrandToggle = () => { if (collapsed) onToggleCollapse(); };
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={handleBrandToggle} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
-        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${item.active ? "active" : ""}`} onClick={() => item.active ? onClose() : undefined} disabled={!item.active}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
+        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (item.label === "Overview" || item.label === "AI Personal Assistant") { onNavigate(item.label); onClose(); } }} disabled={item.label !== "Overview" && item.label !== "AI Personal Assistant"}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
       <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button><Settings2 size={15}/> Settings</button><button><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
@@ -57,18 +57,58 @@ function BudgetChart() {
   return <div className="chart-wrap"><div className="chart-y-labels"><span>$500k</span><span>$375k</span><span>$250k</span><span>$125k</span><span>$0</span></div><div className="chart-main"><div className="chart-grid"><i/><i/><i/><i/><i/></div><svg viewBox="0 0 640 190" preserveAspectRatio="none" className="chart-svg" role="img" aria-label="Illustrative budget utilization trend"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#c8f36a" stopOpacity=".35"/><stop offset="100%" stopColor="#c8f36a" stopOpacity="0"/></linearGradient></defs><path d="M0 145 C35 138 45 128 80 132 S130 112 160 120 S210 105 240 111 S290 88 320 98 S370 78 400 84 S450 68 480 77 S530 45 560 57 S610 30 640 23 L640 190 L0 190Z" fill="url(#area)"/><path d="M0 145 C35 138 45 128 80 132 S130 112 160 120 S210 105 240 111 S290 88 320 98 S370 78 400 84 S450 68 480 77 S530 45 560 57 S610 30 640 23" fill="none" stroke="#78b83d" strokeWidth="3" strokeLinecap="round"/></svg><div className="chart-x-labels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></div>;
 }
 
+
+function buildAssistantReply(question: string) {
+  const q = question.toLowerCase();
+  if (q.includes("budget") || q.includes("overspend") || q.includes("forecast") || q.includes("department")) return "I reviewed the sample budget workspace. Engineering has the largest allocation at $820,000, while total organization spend is $1.68M against $2.45M allocated. That leaves $765,680 (31.2%) available.\n\nSuggested next step: review department-level burn rates and flag any team projected to exceed its approved allocation before the next reporting cycle.";
+  if (q.includes("expense") || q.includes("receipt") || q.includes("spend")) return "The sample expense queue shows 24 pending approvals, including 6 marked urgent. I would prioritize items by policy risk, amount, and submission age, then route exceptions to the relevant budget owner.\n\nSuggested next step: review high-value or out-of-policy claims first. No expense has been approved or changed by this demo.";
+  if (q.includes("vendor") || q.includes("supplier")) return "A useful vendor review should group spend by supplier, department, renewal date, and contract owner. The current preview data does not include vendor-level records, so I can't responsibly name a supplier or claim savings.\n\nSuggested next step: connect vendor records and contracts to surface duplicate suppliers, renewal exposure, and concentration risk.";
+  if (q.includes("approval") || q.includes("policy")) return "For an approval review, I would check the requester, department budget, expense category, amount, supporting receipt, and policy limits before recommending an outcome.\n\nSuggested next step: prioritize the 6 urgent items in the sample queue. This preview explains the review process, but does not make or execute approval decisions.";
+  return "I can help interpret budgets, investigate expense patterns, prepare approval reviews, and explain financial policy. I’ll use the sample figures shown in this preview and call out missing data rather than inventing an answer.\n\nTry asking: “Which department has the largest budget?” or “How should I prioritize pending approvals?”";
+}
+
+function AiPersonalAssistantPage() {
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
+  const prompts = ["Summarize our budget position", "How should I prioritize pending approvals?", "Which department has the largest allocation?", "How would you review vendor spend?"];
+  const sendMessage = (value = draft) => {
+    const question = value.trim();
+    if (!question) return;
+    setMessages(current => [...current, { role: "user", text: question }, { role: "assistant", text: buildAssistantReply(question) }]);
+    setDraft("");
+  };
+  return <div className="ai-assistant-page">
+    <div className="ai-page-heading"><div><p className="eyebrow">WOLVERINE INTELLIGENCE</p><h1>AI Personal Assistant <span>✦</span></h1><p className="page-subtitle">Your finance copilot for budgets, expenses, approvals, and decisions.</p></div><div className="ai-status"><i/> Interactive product preview</div></div>
+    <div className="ai-workspace">
+      <section className="ai-chat-panel">
+        <div className="ai-chat-header"><div className="ai-avatar"><Bot size={20}/></div><div><strong>Wolverine Assistant</strong><span>Corporate finance copilot · Sample workspace</span></div><span className="ai-demo-tag">DEMO</span></div>
+        <div className="ai-chat-body">{messages.length === 0 ? <div className="ai-welcome"><div className="ai-welcome-icon"><Sparkles size={23}/></div><h2>Good morning. What can I help you with?</h2><p>Ask a question about your company’s finances. I’ll explain the relevant figures and suggest a practical next step.</p><div className="ai-prompt-grid">{prompts.map(prompt => <button key={prompt} onClick={() => sendMessage(prompt)}>{prompt}<ArrowUpRight size={14}/></button>)}</div></div> : <div className="ai-message-list">{messages.map((message,index) => <div className={`ai-message ${message.role}`} key={index}>{message.role === "assistant" && <div className="ai-message-avatar"><Bot size={15}/></div>}<div className="ai-message-bubble"><span>{message.role === "assistant" ? "WOLVERINE ASSISTANT" : "YOU"}</span><p>{message.text}</p></div></div>)}</div>}</div>
+        <form className="ai-composer" onSubmit={event => { event.preventDefault(); sendMessage(); }}><input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Ask about budgets, expenses, approvals..." aria-label="Ask Wolverine Assistant"/><button type="submit" disabled={!draft.trim()} aria-label="Send message"><Send size={17}/></button></form>
+        <p className="ai-disclaimer">Preview responses use illustrative sample data. No live AI model or financial system is connected.</p>
+      </section>
+      <aside className="ai-side-column">
+        <section className="ai-info-card"><div className="ai-card-title"><Sparkles size={16}/><h3>What your assistant can do</h3></div><div className="ai-capability"><span>01</span><div><strong>Understand financial questions</strong><p>Translate natural language into useful finance context.</p></div></div><div className="ai-capability"><span>02</span><div><strong>Analyze company performance</strong><p>Explain budget utilization, department spend, and exceptions.</p></div></div><div className="ai-capability"><span>03</span><div><strong>Recommend next actions</strong><p>Surface priorities while keeping approval decisions with people.</p></div></div></section>
+        <section className="ai-info-card"><div className="ai-card-title"><ShieldCheck size={16}/><h3>Connected finance context</h3></div><div className="ai-source-row"><span><Wallet size={15}/> Budget overview</span><b>Sample data</b></div><div className="ai-source-row"><span><CreditCard size={15}/> Expense activity</span><b>Sample data</b></div><div className="ai-source-row"><span><ShieldCheck size={15}/> Approval queue</span><b>Sample data</b></div><div className="ai-source-row"><span><Building2 size={15}/> Department budgets</span><b>Sample data</b></div></section>
+        <div className="ai-human-note"><ShieldCheck size={17}/><p><strong>Human-in-the-loop by design</strong><br/>The assistant recommends. Authorized finance team members make the final decisions.</p></div>
+      </aside>
+    </div>
+  </div>;
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activePage, setActivePage] = useState("Overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>DESIGN PREVIEW</strong><span>Illustrative workspace with sample figures — no live financial data connected.</span><button aria-label="Dismiss preview notice" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={14}/></button></div>
     <div className="page-heading"><div><p className="eyebrow">MONDAY, DECEMBER 21, 2026</p><h1>Good morning, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="period-wrap"><button className="button button-secondary" onClick={() => setShowPeriod(!showPeriod)}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button>{showPeriod && <div className="period-menu">{["This month","This quarter","This year"].map(p => <button key={p} onClick={() => {setPeriod(p);setShowPeriod(false)}}>{p}{period===p && <Check size={14}/>}</button>)}</div>}</div><button className="button button-primary" onClick={() => alert("Budget creation will be enabled in Phase 3.")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="+8.2%" note="vs. previous period" icon={Wallet}/><MetricCard title="Total expenses" value="$1,684,320" change="+4.6%" note="vs. previous period" icon={CreditCard}/><MetricCard title="Remaining budget" value="$765,680" change="31.2%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="6 urgent" note="awaiting review" icon={ShieldCheck} positive={false}/></section>
     <section className="content-grid"><div className="panel budget-panel"><div className="panel-header"><div><h2>Budget utilization</h2><p>Spending against allocated budget</p></div><button className="select-button">{period}<ChevronDown size={14}/></button></div><div className="chart-summary"><div><strong>$1.68M</strong><span>Spent to date</span></div><div><strong>$2.45M</strong><span>Total allocated</span></div><div className="chart-legend"><i/>Actual spend <i className="legend-pale"/>Budget limit</div></div><BudgetChart/></div><div className="panel allocation-panel"><div className="panel-header"><div><h2>Department allocation</h2><p>Budget distribution</p></div><button className="icon-button"><Ellipsis size={18}/></button></div><div className="allocation-total"><strong>$2.45M</strong><span>Across 6 departments</span></div><div className="allocation-list">{[{name:"Engineering",value:"$820,000",pct:78,color:"lime"},{name:"Product",value:"$540,000",pct:64,color:"dark"},{name:"Marketing",value:"$420,000",pct:52,color:"gray"},{name:"Operations",value:"$380,000",pct:39,color:"pale"},{name:"Sales & Growth",value:"$290,000",pct:28,color:"mid"}].map(d=><div className="allocation-item" key={d.name}><div><span>{d.name}</span><strong>{d.value}</strong></div><div className="progress-track"><i className={d.color} style={{width:d.pct+"%"}}/></div></div>)}</div><button className="text-link">View department budgets <ArrowUpRight size={14}/></button></div></section>
     <section className="panel expenses-panel"><div className="panel-header expenses-heading"><div><h2>Recent expenses</h2><p>Latest activity across your organization</p></div><div className="table-actions"><button className="button button-secondary compact"><Filter size={15}/>Filter</button><button className="button button-secondary compact"><Download size={15}/>Export</button><button className="text-link">View all <ArrowUpRight size={14}/></button></div></div><div className="table-scroll"><table><thead><tr><th>EXPENSE</th><th>EMPLOYEE</th><th>DEPARTMENT</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th/></tr></thead><tbody>{expenses.map(row=><tr key={row.id}><td className="expense-id">{row.id}</td><td><div className="employee-cell"><span className="employee-avatar">{row.initials}</span>{row.person}</div></td><td>{row.department}</td><td>{row.category}</td><td>{row.date}</td><td className="amount-cell">{row.amount}</td><td><span className={`status-pill ${row.tone}`}>{row.status}</span></td><td><button className="icon-button row-more" aria-label={`More actions for ${row.id}`}><Ellipsis size={17}/></button></td></tr>)}</tbody></table></div></section>
     <footer className="page-footer"><span>© 2026 Wolverine AI</span><span><i/> All systems operational <span className="footer-divider">·</span> Sample data environment</span></footer>
+    </>}
   </div></main></div>;
 }
