@@ -435,7 +435,7 @@ function ExpenseManagementPage(){
  };
  useEffect(()=>{
   if(!showSubmit&&selected===null)return;
-  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){if(showSubmit)closeSubmit();if(selected!==null){setSelected(null);if(new URLSearchParams(window.location.search).has("expenseId"))router.replace(getPathForPage("Expenses"),{scroll:false});reviewTriggerRef.current?.focus();}}};
+  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){if(showSubmit){setShowSubmit(false);submitTriggerRef.current?.focus();}if(selected!==null){setSelected(null);if(new URLSearchParams(window.location.search).has("expenseId"))router.replace(getPathForPage("Expenses"),{scroll:false});reviewTriggerRef.current?.focus();}}};
   window.addEventListener("keydown",onKeyDown);
   return()=>window.removeEventListener("keydown",onKeyDown);
  },[showSubmit,selected,router]);
