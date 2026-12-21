@@ -681,11 +681,11 @@ export default function Home() {
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === "Escape") { setSearchOpen(false); searchButtonRef.current?.focus(); }
+      if (event.key === "Escape" && searchOpen) { setSearchOpen(false); searchButtonRef.current?.focus(); }
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
+  }, [searchOpen]);
   const closeSearch = () => { setSearchOpen(false); searchButtonRef.current?.focus(); };
   const visibleOverviewExpenses = expenses.filter((row) => expenseFilter === "All" || row.status === expenseFilter);
   const exportOverviewExpenses = () => {
