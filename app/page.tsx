@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getPageFromPath, getPathForPage } from "../lib/page-routes";
 import "./dashboard.css";
@@ -46,8 +46,8 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
   </>;
 }
 
-function Topbar({ onMenu, onNotifications, onSearch, activeOrganizationId, onOrganizationChange }: { onMenu: () => void; onNotifications: () => void; onSearch: () => void; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void }) {
-  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/><div className="top-actions"><button className="search-trigger" onClick={onSearch} aria-haspopup="dialog"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" onClick={onNotifications} aria-label="Open notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile" aria-label="Signed-in preview profile">SB</div></div></header>;
+function Topbar({ onMenu, onNotifications, onSearch, searchButtonRef, activeOrganizationId, onOrganizationChange }: { onMenu: () => void; onNotifications: () => void; onSearch: () => void; searchButtonRef: React.Ref<HTMLButtonElement>; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void }) {
+  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/><div className="top-actions"><button ref={searchButtonRef} className="search-trigger" onClick={onSearch} aria-haspopup="dialog"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" onClick={onNotifications} aria-label="Open notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile" aria-label="Signed-in preview profile">SB</div></div></header>;
 }
 
 
@@ -61,10 +61,10 @@ function SearchPalette({ onClose, onNavigate }: { onClose: () => void; onNavigat
     ? [...pages, ...expenseResults].filter((item) => `${item.label} ${item.detail}`.toLowerCase().includes(normalized)).slice(0, 8)
     : pages.slice(0, 6);
   return <div className="overview-search-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="overview-search-dialog" role="dialog" aria-modal="true" aria-labelledby="overview-search-title">
+    <section className="overview-search-dialog" role="dialog" aria-modal="true" aria-labelledby="overview-search-title" onKeyDown={(event) => { if (event.key === "Tab") { const focusable = event.currentTarget.querySelectorAll<HTMLElement>('input:not([disabled]),button:not([disabled])'); const first = focusable[0]; const last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } } }}>
       <div className="overview-search-input-row"><Search size={18}/><label className="sr-only" htmlFor="overview-global-search" id="overview-search-title">Search workspace</label><input id="overview-global-search" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") onClose(); if (event.key === "Enter" && results[0]) { onNavigate(results[0].page); onClose(); } }} placeholder="Search pages or sample expenses..."/><kbd>ESC</kbd><button type="button" onClick={onClose} aria-label="Close search"><X size={17}/></button></div>
-      <div className="overview-search-results" role="listbox" aria-label="Search results">
-        {results.map((result, index) => <button type="button" role="option" aria-selected="false" className="overview-search-result" key={`${result.label}-${index}`} onClick={() => { onNavigate(result.page); onClose(); }}><span className="overview-search-result-icon">{result.page === "Expenses" ? <CreditCard size={15}/> : <LayoutDashboard size={15}/>}</span><span><strong>{result.label}</strong><small>{result.detail}</small></span><ArrowUpRight size={14}/></button>)}
+      <div className="overview-search-results" role="group" aria-label="Search results">
+        {results.map((result, index) => <button type="button" className="overview-search-result" key={`${result.label}-${index}`} onClick={() => { onNavigate(result.page); onClose(); }}><span className="overview-search-result-icon">{result.page === "Expenses" ? <CreditCard size={15}/> : <LayoutDashboard size={15}/>}</span><span><strong>{result.label}</strong><small>{result.detail}</small></span><ArrowUpRight size={14}/></button>)}
         {results.length === 0 && <p className="overview-search-empty">No pages or sample expenses match “{query}”.</p>}
       </div>
       <p className="overview-search-footnote">Search covers dashboard pages and the four illustrative recent expense records only.</p>
@@ -669,6 +669,7 @@ function NotificationsPage() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const activePage = getPageFromPath(pathname) ?? "Overview";
@@ -680,11 +681,12 @@ export default function Home() {
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === "Escape") setSearchOpen(false);
+      if (event.key === "Escape") { setSearchOpen(false); searchButtonRef.current?.focus(); }
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
+  const closeSearch = () => { setSearchOpen(false); searchButtonRef.current?.focus(); };
   const visibleOverviewExpenses = expenses.filter((row) => expenseFilter === "All" || row.status === expenseFilter);
   const exportOverviewExpenses = () => {
     const columns = ["Expense ID", "Employee", "Department", "Category", "Date", "Amount", "Status"];
@@ -699,7 +701,7 @@ export default function Home() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} onSearch={() => setSearchOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/>{searchOpen && <SearchPalette onClose={() => setSearchOpen(false)} onNavigate={navigateToPage}/>}<div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={navigateToPage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} onNotifications={() => navigateToPage("Notifications")} onSearch={() => setSearchOpen(true)} searchButtonRef={searchButtonRef} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/>{searchOpen && <SearchPalette onClose={closeSearch} onNavigate={navigateToPage}/>}<div className="page-content">{activePage === "Vendor Management" ? <VendorManagementPage/> : activePage === "Settings" ? <SettingsPage/> : activePage === "Notifications" ? <NotificationsPage/> : activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : activePage === "Budgets" ? <BudgetPlanningPage/> : activePage === "Project Budgets" ? <ProjectBudgetsPage/> : activePage === "Expenses" ? <ExpenseManagementPage/> : activePage === "Approvals" ? <ApprovalsPage/> : activePage === "Reports & Analytics" ? <ReportsAnalyticsPage/> : activePage === "Financial Insights" ? <FinancialInsightsPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>ILLUSTRATIVE DATA</strong><span>All figures and expense records are illustrative. Workspace switching does not change this sample dataset; no live financial system is connected.</span></div>
     <div className="page-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date()).toUpperCase()}</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"}, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="button button-secondary overview-period-label"><CalendarDays size={16}/>Annual preview</div><button className="button button-primary" onClick={() => navigateToPage("Budgets")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="Sample" note="illustrative allocation" icon={Wallet}/><MetricCard title="Total expenses" value="$1,433,000" change="58.5%" note="of allocated budget" icon={CreditCard}/><MetricCard title="Remaining budget" value="$1,017,000" change="41.5%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="Sample" note="awaiting review" icon={ShieldCheck}/></section>
