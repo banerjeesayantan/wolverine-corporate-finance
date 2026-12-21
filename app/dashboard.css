@@ -1027,3 +1027,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Overview department utilization labels */
 .allocation-item>div:first-child span small{margin-left:7px;color:#879383;font-size:9px;font-weight:500}
+
+/* Budgets — narrow viewport and dialog safety */
+.budget-planning-page .module-modal{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+.budget-planning-page .module-modal input:focus-visible,.budget-planning-page .module-modal select:focus-visible,.budget-planning-page .budget-filters select:focus-visible,.budget-planning-page .budget-filters input:focus-visible{outline:2px solid #a8cf58;outline-offset:2px}
+.budget-planning-page .budget-health-track:focus-visible{outline:2px solid #a8cf58;outline-offset:3px}
+@media(max-width:420px){.budget-planning-page .page-heading .heading-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.budget-planning-page .page-heading .heading-actions .button{justify-content:center;padding-inline:9px}.budget-planning-page .budget-directory-header{padding:15px 13px}.budget-planning-page .budget-health-row{grid-template-columns:minmax(0,1fr) auto}.budget-planning-page .budget-health-values small{font-size:8px}}
