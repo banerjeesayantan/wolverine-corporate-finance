@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f2;
-  --foreground: #151815;
-  --surface: #ffffff;
-  --muted: #687064;
-  --border: #e3e8de;
-  --accent: #c8f36a;
-  --accent-strong: #78b83d;
+  --background: #101411;
+  --foreground: #e7eee4;
+  --surface: #171e19;
+  --muted: #9ba795;
+  --border: #303b31;
+  --accent: #a8cf58;
+  --accent-strong: #83ad48;
 }
 
 * { box-sizing: border-box; }
@@ -21,7 +21,7 @@ body {
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; }
-::selection { background: #dff5b5; color: #151815; }
+::selection { background: #34452b; color: #f0f5eb; }
 
 /* Shared App Router states — kept consistent with the current application tokens. */
 .route-state{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--background);color:var(--foreground);font-family:Arial,Helvetica,sans-serif}
@@ -39,3 +39,12 @@ button { font: inherit; }
 @keyframes route-spin{to{transform:rotate(360deg)}}
 @keyframes route-pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.route-state-spinner,.route-skeleton i{animation:none}}
+
+
+/* Unified charcoal workspace palette */
+html,body{background:#101411;color:#e7eee4}
+.route-state{background:#101411;color:#e7eee4}
+.route-state-card{background:#171e19;border-color:#303b31;box-shadow:0 18px 55px #0006}
+.route-state-card h1{color:#e7eee4}
+.route-state-card p:not(.route-state-eyebrow){color:#9ba795}
+.route-state-link{color:#aebba7}
