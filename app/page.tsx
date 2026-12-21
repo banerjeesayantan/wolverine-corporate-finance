@@ -13,7 +13,7 @@ import {
 const navGroups = [
   { label: "WORKSPACE", items: [{ label: "Overview", icon: LayoutDashboard, active: true }, { label: "Budgets", icon: Wallet }, { label: "Expenses", icon: CreditCard }, { label: "Approvals", icon: ShieldCheck }] },
   { label: "INTELLIGENCE", items: [{ label: "AI Personal Assistant", icon: Bot }, { label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] },
-  { label: "ORGANIZATION", items: [{ label: "Departments", icon: Building2 }] }
+  { label: "ORGANIZATION", items: [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }] }
 ];
 
 const demoOrganizations: OrganizationOption[] = [
@@ -37,9 +37,9 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
       <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
-        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
+        {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${activePage === item.label ? "active" : ""}`} onClick={() => { if (["Overview", "AI Personal Assistant", "Departments", "Team & Access"].includes(item.label)) { onNavigate(item.label); onClose(); } }} disabled={!["Overview", "AI Personal Assistant", "Departments", "Team & Access"].includes(item.label)}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
       </div>
-      <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button><Settings2 size={15}/> Settings</button><button><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
+      <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
   </>;
 }
@@ -154,6 +154,61 @@ function DepartmentsPage() {
   </div>;
 }
 
+
+const initialTeamMembers = [
+{id:"mem-01",name:"Sayantan Banerjee",email:"sayantan@northstarlabs.example",initials:"SB",department:"Executive",role:"Owner",status:"Active",lastActive:"Just now"},
+{id:"mem-02",name:"Marcus Chen",email:"marcus@northstarlabs.example",initials:"MC",department:"Engineering",role:"Admin",status:"Active",lastActive:"12 min ago"},
+{id:"mem-03",name:"Olivia Rhye",email:"olivia@northstarlabs.example",initials:"OR",department:"Product",role:"Budget Manager",status:"Active",lastActive:"1 hour ago"},
+{id:"mem-04",name:"Lana Steiner",email:"lana@northstarlabs.example",initials:"LS",department:"Marketing",role:"Member",status:"Active",lastActive:"Yesterday"},
+{id:"mem-05",name:"Demi Wilkinson",email:"demi@northstarlabs.example",initials:"DW",department:"Operations",role:"Approver",status:"Active",lastActive:"Yesterday"},
+{id:"mem-06",name:"Phoenix Baker",email:"phoenix@northstarlabs.example",initials:"PB",department:"Sales & Growth",role:"Member",status:"Invited",lastActive:"Invitation pending"}
+];
+const teamRoles = [
+{name:"Owner",description:"Full workspace control, billing, and role management",access:"All permissions"},
+{name:"Admin",description:"Manage members, departments, settings, and workspace operations",access:"Workspace administration"},
+{name:"Budget Manager",description:"Create and manage assigned budgets and allocations",access:"Budget management"},
+{name:"Approver",description:"Review and decide on assigned expense and budget requests",access:"Assigned approvals"},
+{name:"Member",description:"Submit expenses and view permitted team information",access:"Limited workspace access"}
+];
+function TeamAccessPage() {
+ const [members,setMembers]=useState(initialTeamMembers);
+ const [query,setQuery]=useState("");
+ const [statusFilter,setStatusFilter]=useState("All members");
+ const [roleFilter,setRoleFilter]=useState("All roles");
+ const [showInvite,setShowInvite]=useState(false);
+ const [inviteEmail,setInviteEmail]=useState("");
+ const [inviteName,setInviteName]=useState("");
+ const [inviteRole,setInviteRole]=useState("Member");
+ const [inviteDepartment,setInviteDepartment]=useState("Engineering");
+ const [showRoles,setShowRoles]=useState(false);
+ const [notice,setNotice]=useState("");
+ const activeCount=members.filter(m=>m.status==="Active").length;
+ const invitedCount=members.filter(m=>m.status==="Invited").length;
+ const visible=members.filter(m=>(m.name+" "+m.email+" "+m.department).toLowerCase().includes(query.toLowerCase())&&(statusFilter==="All members"||m.status===statusFilter)&&(roleFilter==="All roles"||m.role===roleFilter));
+ const inviteMember=(event:React.FormEvent<HTMLFormElement>)=>{
+  event.preventDefault(); const email=inviteEmail.trim().toLowerCase();
+  if(!email||!email.includes("@"))return;
+  if(members.some(m=>m.email.toLowerCase()===email)){setNotice("This email is already in the workspace directory.");return;}
+  const name=inviteName.trim()||email.split("@")[0].replace(/[._-]+/g," ");
+  const initials=name.split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase();
+  setMembers(current=>[{id:"invite-"+Date.now(),name,email,initials,department:inviteDepartment,role:inviteRole,status:"Invited",lastActive:"Invitation pending"},...current]);
+  setInviteEmail("");setInviteName("");setInviteRole("Member");setShowInvite(false);setNotice("Invitation added to this local preview. No email was sent.");
+ };
+ const changeRole=(id:string,role:string)=>{setMembers(current=>current.map(m=>m.id===id?{...m,role}:m));setNotice("Role updated in this local preview only.");};
+ const toggleStatus=(id:string)=>{setMembers(current=>current.map(m=>m.id===id?{...m,status:m.status==="Active"?"Suspended":"Active",lastActive:m.status==="Active"?"Access paused in preview":m.lastActive}:m));setNotice("Member status changed in this local preview only.");};
+ return <div className="module-page team-access-page">
+  <div className="page-heading"><div><p className="eyebrow">WORKSPACE ADMINISTRATION</p><h1>Team & Access</h1><p className="page-subtitle">Manage workspace members, invitations, and role-based access.</p></div><div className="heading-actions"><button className="button button-secondary" onClick={()=>setShowRoles(!showRoles)}><ShieldCheck size={15}/>{showRoles?"Hide role guide":"Role guide"}</button><button className="button button-primary" onClick={()=>setShowInvite(true)}><Plus size={16}/>Invite member</button></div></div>
+  {notice&&<div className="team-notice"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
+  <section className="module-metrics team-metrics"><div className="module-stat"><span>Total members</span><strong>{members.length}</strong><small>In this workspace preview</small></div><div className="module-stat"><span>Active members</span><strong>{activeCount}</strong><small>Active sample accounts</small></div><div className="module-stat"><span>Pending invitations</span><strong>{invitedCount}</strong><small>Not yet accepted</small></div><div className="module-stat"><span>Access roles</span><strong>{teamRoles.length}</strong><small>Defined role templates</small></div></section>
+  {showRoles&&<section className="panel team-role-panel"><div className="panel-header"><div><h2>Role guide</h2><p>Illustrative permission boundaries for the workspace.</p></div></div><div className="team-role-grid">{teamRoles.map(role=><article className="team-role-card" key={role.name}><div><strong>{role.name}</strong><span>{role.access}</span></div><p>{role.description}</p></article>)}</div><p className="module-demo-note">These are product-design role definitions only. Enforced permissions require server-side authorization policies.</p></section>}
+  <section className="panel team-directory-panel"><div className="panel-header team-directory-header"><div><h2>Member directory</h2><p>People, roles, departments, and account status</p></div><div className="team-filters"><label className="department-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search people..." aria-label="Search members"/></label><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} aria-label="Filter by status"><option>All members</option><option>Active</option><option>Invited</option><option>Suspended</option></select><select value={roleFilter} onChange={e=>setRoleFilter(e.target.value)} aria-label="Filter by role"><option>All roles</option>{teamRoles.map(role=><option key={role.name}>{role.name}</option>)}</select></div></div>
+   <div className="team-table-wrap"><table className="team-table"><thead><tr><th>MEMBER</th><th>DEPARTMENT</th><th>ROLE</th><th>STATUS</th><th>LAST ACTIVITY</th><th>ACCESS</th></tr></thead><tbody>{visible.map(member=><tr key={member.id}><td><div className="team-person"><span className="team-avatar">{member.initials}</span><span><strong>{member.name}</strong><small>{member.email}</small></span></div></td><td>{member.department}</td><td><select className="team-role-select" value={member.role} disabled={member.role==="Owner"} onChange={e=>changeRole(member.id,e.target.value)} aria-label={"Change role for "+member.name}>{teamRoles.map(role=><option key={role.name}>{role.name}</option>)}</select></td><td><span className={"team-status "+member.status.toLowerCase()}>{member.status}</span></td><td className="team-last-active">{member.lastActive}</td><td><button className="button button-secondary compact" disabled={member.role==="Owner"} onClick={()=>toggleStatus(member.id)}>{member.status==="Suspended"?"Restore access":"Suspend"}</button></td></tr>)}{visible.length===0&&<tr><td colSpan={6}><div className="department-empty">No members match these filters.</div></td></tr>}</tbody></table></div>
+   <div className="department-foot"><span>Showing {visible.length} of {members.length} members</span><span>Illustrative preview data · Changes are not saved</span></div>
+  </section>
+  {showInvite&&<div className="module-modal-backdrop" onClick={()=>setShowInvite(false)}><section className="module-modal team-invite-modal" onClick={e=>e.stopPropagation()}><button className="module-modal-close" onClick={()=>setShowInvite(false)} aria-label="Close invite form"><X size={17}/></button><p className="eyebrow">WORKSPACE INVITATION</p><h2>Invite a team member</h2><p className="page-subtitle">Add a person to the preview directory and choose their starting role.</p><form className="department-form" onSubmit={inviteMember}><label>Email address<input type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="name@company.com" required/></label><label>Full name (optional)<input value={inviteName} onChange={e=>setInviteName(e.target.value)} placeholder="e.g. Taylor Morgan"/></label><label>Department<select value={inviteDepartment} onChange={e=>setInviteDepartment(e.target.value)}><option>Engineering</option><option>Product</option><option>Marketing</option><option>Operations</option><option>Sales & Growth</option><option>Executive</option></select></label><label>Workspace role<select value={inviteRole} onChange={e=>setInviteRole(e.target.value)}>{teamRoles.filter(r=>r.name!=="Owner").map(role=><option key={role.name}>{role.name}</option>)}</select></label><div className="module-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowInvite(false)}>Cancel</button><button type="submit" className="button button-primary"><Plus size={15}/>Add to preview</button></div></form><p className="module-demo-note">Preview only: no email is sent, no account is created, and no permissions are granted.</p></section></div>}
+ </div>;
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activePage, setActivePage] = useState("Overview");
@@ -161,7 +216,7 @@ export default function Home() {
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [period, setPeriod] = useState("This year");
   const [showPeriod, setShowPeriod] = useState(false);
-  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : <>
+  return <div className="app-shell"><Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} activePage={activePage} onNavigate={setActivePage}/><main className="main-area"><Topbar onMenu={() => setMenuOpen(true)} activeOrganizationId={activeOrganizationId} onOrganizationChange={setActiveOrganizationId}/><div className="page-content">{activePage === "AI Personal Assistant" ? <AiPersonalAssistantPage/> : activePage === "Departments" ? <DepartmentsPage/> : activePage === "Team & Access" ? <TeamAccessPage/> : <>
     <div className="preview-banner"><span className="preview-dot"/><strong>DESIGN PREVIEW</strong><span>Illustrative workspace with sample figures — no live financial data connected.</span><button aria-label="Dismiss preview notice" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={14}/></button></div>
     <div className="page-heading"><div><p className="eyebrow">MONDAY, DECEMBER 21, 2026</p><h1>Good morning, Sayantan <span>✦</span></h1><p className="page-subtitle">Here’s what’s happening across your organization.</p></div><div className="heading-actions"><div className="period-wrap"><button className="button button-secondary" onClick={() => setShowPeriod(!showPeriod)}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button>{showPeriod && <div className="period-menu">{["This month","This quarter","This year"].map(p => <button key={p} onClick={() => {setPeriod(p);setShowPeriod(false)}}>{p}{period===p && <Check size={14}/>}</button>)}</div>}</div><button className="button button-primary" onClick={() => alert("Budget creation will be enabled in Phase 3.")}><Plus size={16}/>Create budget</button></div></div>
     <section className="metric-grid"><MetricCard title="Total budget" value="$2,450,000" change="+8.2%" note="vs. previous period" icon={Wallet}/><MetricCard title="Total expenses" value="$1,684,320" change="+4.6%" note="vs. previous period" icon={CreditCard}/><MetricCard title="Remaining budget" value="$765,680" change="31.2%" note="of total allocation" icon={ArrowDownRight}/><MetricCard title="Pending approvals" value="24" change="6 urgent" note="awaiting review" icon={ShieldCheck} positive={false}/></section>
