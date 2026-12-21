@@ -849,3 +849,13 @@ td{color:#b5c0ae}
 @media(max-width:1050px){.vendor-register-header{flex-direction:column}.vendor-controls{width:100%;justify-content:flex-start}.vendor-controls .department-search{flex:1}}
 @media(max-width:700px){.vendor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.vendor-controls{display:grid;grid-template-columns:1fr 1fr}.vendor-controls .department-search{grid-column:1/-1;width:100%;box-sizing:border-box}.vendor-controls select{width:100%;min-width:0;box-sizing:border-box}}
 @media(max-width:460px){.vendor-metrics article{padding:13px}.vendor-metrics article>strong{font-size:18px}.vendor-form-grid,.vendor-detail-grid{grid-template-columns:1fr}.vendor-modal{padding:17px}.vendor-modal-backdrop{padding:10px}}
+
+
+/* Overview page: functional preview controls */
+.overview-filter-wrap{position:relative;display:inline-flex}
+.overview-filter-menu{position:absolute;top:calc(100% + 7px);right:0;z-index:30;display:flex;min-width:145px;flex-direction:column;padding:5px;border:1px solid #394438;border-radius:9px;background:#171f19;box-shadow:0 12px 30px #0007}
+.overview-filter-menu button{display:flex;align-items:center;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:#aebba7;text-align:left;font-size:10px;cursor:pointer}
+.overview-filter-menu button:hover,.overview-filter-menu button.active{background:#263326;color:#dce8d2}
+.overview-expenses-empty{margin:0;padding:22px;text-align:center;color:#879383;font-size:10px}
+.chart-period-label{color:#879383;font-size:9px;font-weight:600}
+@media(max-width:600px){.overview-filter-menu{right:auto;left:0}.table-actions{flex-wrap:wrap}}
