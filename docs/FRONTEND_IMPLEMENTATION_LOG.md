@@ -106,6 +106,7 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Removed unsupported previous-period trend arrows/claims from the KPI cards; the KPI labels now use neutral sample/ratio indicators.
 - Improved CSV download cleanup and removed an unused chart data variable / stale metric prop.
 - Added responsive dark search-palette styles and visible focus treatment for search results.
+- Added keyboard focus containment, Escape handling, and focus return to the search trigger; changed the results container to a simpler accessible group rather than claiming unsupported listbox behavior.
 
 ### Source verification
 - Re-fetched the changed page and stylesheet from GitHub after the commits.
@@ -124,5 +125,7 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Neutral KPI indicators: `ab7dad71f5c56628562649d016abeb826a247564`
 - Navigation and CSV cleanup: `566a18973dda090e748c9243e1c9a749d603000a`
 - Metric/chart component cleanup: `6f2c7df1b60d8788aee478a536ff7e6710b83b19`
+- Search dialog focus management: `86fd6559941f98252fda8002bc3c716ec896242d`
+- Escape focus restoration correction: `b6e48c1bedd30982af2b22a894f5fc81f4609d4f`
 
 **Status:** Overview functionality is substantially implemented and source-checked. Step 1 is not yet marked PASS because runtime, type, build, accessibility, and responsive verification are still outstanding.
