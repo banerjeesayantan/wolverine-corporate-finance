@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import "./dashboard.css";
 import {
   ArrowDownRight, ArrowUpRight, Bell, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, CreditCard,
