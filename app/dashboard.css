@@ -865,7 +865,6 @@ td{color:#b5c0ae}
 .help-card:disabled{opacity:.6;cursor:not-allowed}
 .admin-menu button:disabled{opacity:.5;cursor:not-allowed}
 .change.neutral{color:#a8c58b;background:#263326}
-@media(max-width:600px){.overview-search-backdrop{padding:8vh 10px 16px}.overview-search-dialog{max-height:80vh}.overview-search-results{max-height:calc(80vh - 105px)}}
 
 
 /* Overview header fit at narrow phone widths */
