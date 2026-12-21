@@ -231,3 +231,22 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - TypeScript, lint, and production build must be rerun by CI for this commit.
 
 **Status:** Requested UI cleanup committed; Overview remains IN PROGRESS pending full browser and responsive verification.
+
+
+## 2026-12-21 — CI regression fix and sidebar overflow hardening
+
+### Implemented
+- Restored the `Search` icon import used by page-level search/filter controls. The removed global search trigger and search palette remain removed.
+- Constrained the sidebar to the viewport using border-box sizing and hidden outer overflow; the navigation region is the only scrollable sidebar area.
+- Hid the navigation scrollbar consistently across supported browsers while preserving vertical scrolling when the available height is short.
+- Removed obsolete global search-palette CSS that no longer has a corresponding UI component.
+
+### Verification
+- GitHub Actions run 50807244352 completed successfully for commit `8ca54196dc16d1059b7e866ab77ef915c2004905`.
+- TypeScript check: PASS.
+- ESLint: PASS.
+- Next.js production build: PASS.
+- The new sidebar CSS change is source-committed separately; it requires its own CI run and browser visual verification.
+- No browser-based sidebar interaction or viewport test has yet been performed.
+
+**Status:** CI regression fixed and verified. Sidebar overflow hardening is committed for verification. Overview remains IN PROGRESS.
