@@ -113,18 +113,10 @@
 }
 
 
-/* Hover expansion is driven by sidebar state so Close hides immediately on click. */
+/* The collapsed rail expands through the React hover state; logo remains the explicit toggle. */
+.brand-home-toggle{border:0;cursor:pointer;flex:0 0 27px;padding:0}
+.brand-home-toggle:hover{filter:brightness(1.12)}
 @media(min-width:801px){
-  .sidebar-collapsed:hover{width:76px;flex-basis:76px;padding-left:10px;padding-right:10px}
-  .sidebar-collapsed:hover .brand{justify-content:center;gap:0;padding:0}
-  .sidebar-collapsed:hover .brand>span{display:none}
-  .sidebar-collapsed:hover .nav-label{display:none}
-  .sidebar-collapsed:hover .nav-group{margin-bottom:18px}
-  .sidebar-collapsed:hover .nav-item{justify-content:center;gap:0;padding:0}
-  .sidebar-collapsed:hover .nav-item>span{display:none}
-  .sidebar-collapsed:hover .help-card{justify-content:center;padding:9px 0}
-  .sidebar-collapsed:hover .help-card>div:nth-child(2),.sidebar-collapsed:hover .help-card>svg{display:none}
-  .sidebar-collapsed:hover .profile-row{justify-content:center;padding-left:0;padding-right:0}
-  .sidebar-collapsed:hover .profile-copy,.sidebar-collapsed:hover .admin-chevron{display:none}
-  .sidebar-collapsed .sidebar-collapse-toggle,.sidebar-collapsed:hover .sidebar-collapse-toggle{display:none!important}
+  .sidebar{transition:width .12s ease,flex-basis .12s ease,padding .12s ease}
+  .sidebar-collapsed .sidebar-collapse-toggle{display:none!important}
 }
