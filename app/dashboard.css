@@ -548,3 +548,37 @@ td{color:#b5c0ae}
 .project-detail-modal .module-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1100px){.project-register-header{align-items:flex-start;flex-direction:column}.project-filters{width:100%;justify-content:flex-start}.project-filters .department-search{flex:1}.project-exposure-row{grid-template-columns:170px minmax(90px,1fr) 155px}}
 @media(max-width:700px){.project-exposure-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}.project-exposure-track{grid-column:1/-1;grid-row:2}.project-exposure-value{grid-column:2;grid-row:1}.project-filters{display:grid;grid-template-columns:1fr}.project-filters .department-search{width:100%;box-sizing:border-box}.project-filters select{width:100%}.project-detail-modal .module-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Expense Management — claims register, policy signals, and review details */
+.expense-policy-panel{padding:0 18px 16px;margin-bottom:15px}
+.expense-policy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.expense-policy-grid>div{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #303b31;border-radius:9px;background:#1c251e}
+.expense-policy-grid strong{color:#dce8d2;font:700 13px Manrope,sans-serif}
+.expense-policy-grid span{color:#899586;font-size:9px;line-height:1.5}
+.expense-register-panel{padding:0;overflow:hidden}
+.expense-register-header{align-items:center;gap:16px;padding:18px 19px;border-bottom:1px solid #2a342b}
+.expense-filters{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.expense-filters select{height:35px;min-width:125px;padding:0 27px 0 10px;border:1px solid #303b31;border-radius:8px;background:#1c251e;color:#dce5d5;font:10px 'DM Sans',Arial,sans-serif}
+.expense-table{min-width:1190px}
+.expense-table td{font-variant-numeric:tabular-nums}
+.expense-table .team-person{min-width:190px}
+.expense-table .team-person>span:last-child{max-width:190px}
+.expense-table .team-person small{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.receipt-state{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:8px;font-weight:700}
+.receipt-state.present{background:#293b25;color:#a3c979}
+.receipt-state.missing{background:#3a3020;color:#e7bd72}
+.expense-submit-modal,.expense-detail-modal{max-height:90vh;overflow-y:auto}
+.expense-submit-modal .department-form textarea{min-height:75px;padding:10px 11px;border:1px solid #354334;border-radius:8px;background:#1c251e;color:#e5ede0;font:11px 'DM Sans',Arial,sans-serif;resize:vertical}
+.expense-submit-modal .department-form input[type=file]{height:auto;padding:9px;font-size:9px}
+.receipt-file-name{margin:-5px 0 0;color:#a8cf58;font-size:9px}
+.expense-description{margin:17px 0;padding:12px 13px;border:1px solid #303b31;border-radius:8px;background:#1c251e;color:#c4d0bd;font-size:10px;line-height:1.6}
+.expense-flags{margin:14px 0 18px;padding:14px;border:1px solid #3a3020;border-radius:9px;background:#241f17}
+.expense-flags h3{margin:0 0 10px;color:#e7bd72;font-size:10px}
+.expense-flags p{display:flex;align-items:flex-start;gap:8px;margin:7px 0;color:#d8c49d;font-size:9px;line-height:1.5}
+.expense-flags p span{width:6px;height:6px;flex:0 0 6px;margin-top:4px;border-radius:50%;background:#d6a64e}
+.expense-flags .no-flags{color:#a3c979}
+.expense-flags .no-flags span{background:#91b85c}
+@media(max-width:1100px){.expense-register-header{align-items:flex-start;flex-direction:column}.expense-filters{width:100%;justify-content:flex-start}.expense-filters .department-search{flex:1}}
+@media(max-width:700px){.expense-policy-grid{grid-template-columns:1fr}.expense-filters{display:grid;grid-template-columns:1fr 1fr}.expense-filters .department-search{grid-column:1/-1;width:100%;box-sizing:border-box}.expense-filters select{width:100%;min-width:0}.expense-detail-modal .module-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.expense-filters{grid-template-columns:1fr}.expense-filters .department-search{grid-column:auto}}
