@@ -9,7 +9,7 @@ import {
   ArrowDownRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard,
   Download, Ellipsis, FileText, Filter, LayoutDashboard, LogOut, Menu,
-  PanelLeftClose, PanelLeftOpen, Plus, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
+  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
 } from "lucide-react";
 
 const navGroups = [
