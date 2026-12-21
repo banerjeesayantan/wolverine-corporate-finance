@@ -521,3 +521,30 @@ td{color:#b5c0ae}
 .budget-table td:nth-child(n+4){font-size:9px}
 @media(max-width:1000px){.budget-directory-header{align-items:flex-start;flex-direction:column}.budget-filters{width:100%;justify-content:flex-start}.budget-filters .department-search{flex:1}.budget-health-row{grid-template-columns:120px minmax(80px,1fr) 155px}}
 @media(max-width:650px){.budget-health-panel{padding:0 13px 15px}.budget-health-row{grid-template-columns:1fr auto;gap:7px 12px}.budget-health-track{grid-column:1/-1;grid-row:2}.budget-health-values{grid-column:2;grid-row:1}.budget-filters{display:grid;grid-template-columns:1fr}.budget-filters .department-search{width:100%;box-sizing:border-box}.budget-filters select{width:100%}}
+
+
+/* Project Budgets — portfolio and cost-control workspace */
+.project-budget-summary{padding:0 18px 17px;margin-bottom:15px}
+.project-exposure-list{display:flex;flex-direction:column;gap:15px;padding-top:4px}
+.project-exposure-row{display:grid;grid-template-columns:205px minmax(100px,1fr) 175px;align-items:center;gap:14px}
+.project-exposure-label,.project-exposure-value,.project-owner-cell{display:flex;flex-direction:column;gap:4px}
+.project-exposure-label strong{color:#e0e8da;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-exposure-label small,.project-exposure-value small,.project-owner-cell small{color:#879383;font-size:9px}
+.project-exposure-track{height:8px;position:relative;overflow:visible;border-radius:20px;background:#2a342b}
+.project-exposure-track i{position:absolute;left:0;top:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#668e40,#a8cf58)}
+.project-exposure-track b{position:absolute;top:-3px;width:2px;height:14px;background:#e7bd72;transform:translateX(-1px)}
+.project-exposure-value{align-items:flex-end}
+.project-exposure-value strong{color:#dce8d2;font:700 11px Manrope,sans-serif}
+.project-register-panel{padding:0;overflow:hidden}
+.project-register-header{align-items:center;gap:16px;padding:18px 19px;border-bottom:1px solid #2a342b}
+.project-filters{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.project-filters select{height:35px;min-width:140px;padding:0 27px 0 10px;border:1px solid #303b31;border-radius:8px;background:#1c251e;color:#dce5d5;font:10px 'DM Sans',Arial,sans-serif}
+.project-budget-table{min-width:1100px}
+.project-budget-table td{font-variant-numeric:tabular-nums}
+.project-budget-table td:nth-child(n+3){font-size:9px}
+.project-owner-cell strong{color:#dce5d5;font-size:9px}
+.project-overrun{color:#e6a08f!important}
+.project-detail-modal{max-height:88vh;overflow-y:auto}
+.project-detail-modal .module-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.project-register-header{align-items:flex-start;flex-direction:column}.project-filters{width:100%;justify-content:flex-start}.project-filters .department-search{flex:1}.project-exposure-row{grid-template-columns:170px minmax(90px,1fr) 155px}}
+@media(max-width:700px){.project-exposure-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}.project-exposure-track{grid-column:1/-1;grid-row:2}.project-exposure-value{grid-column:2;grid-row:1}.project-filters{display:grid;grid-template-columns:1fr}.project-filters .department-search{width:100%;box-sizing:border-box}.project-filters select{width:100%}.project-detail-modal .module-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
