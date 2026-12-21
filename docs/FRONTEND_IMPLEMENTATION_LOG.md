@@ -71,7 +71,7 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Connected **View department budgets** to Departments and **View all** / each expense-row action to Expenses.
 - Made the Recent expenses status filter functional for All, Pending, Approved, and In review; the table and empty state respond to the selected filter.
 - Added a CSV export of the currently visible illustrative expense rows. The filename explicitly identifies the export as illustrative; it does not imply live finance data.
-- Connected the Overview reporting-period control to the displayed period state and removed the duplicate inert chart-period button.
+- Replaced the misleading period dropdown with a non-interactive “Annual preview” label because the fixture figures do not actually vary by reporting period.
 - Made the illustrative-data notice persistent so it cannot be dismissed while sample financial figures remain visible.
 - Corrected the allocation count to five departments and changed the footer from “All systems operational” to an honest preview / no-live-integrations status.
 - Added dark-theme styling for the expense filter menu and empty state.
@@ -89,5 +89,6 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Overview interactions: `70de233cd963fb1ba43819d6d1e8b54dfc35d065`
 - Preview and CSV formatting correction: `4cadc1c76840a41b17ead32cb70380a00de2ffd9`
 - Overview filter styling: `7c299aaecf1d0cc59ff8a651b0ade4e7318d0116`
+- Accurate annual preview label: `fa7bdb678bbe07c577b50f97195fdf84115d21a2`
 
 **Status:** Overview source changes are committed. Runtime and visual verification remain pending.
