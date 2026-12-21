@@ -426,7 +426,7 @@ function ExpenseManagementPage(){
   }
   const nextNumber=Math.max(2048,...items.map(item=>Number(item.id.replace("EXP-",""))||0))+1;
   const employee=person.trim()||"Workspace member";
-  const next={id:"EXP-"+nextNumber,person:employee,initials:employee.split(/\\s+/).map(v=>v[0]).join("").slice(0,2).toUpperCase(),department:newDepartment,category:newCategory,merchant:merchant.trim(),date,amount:value,description:description.trim(),status:"Pending",receipt:receiptName?"Not uploaded":"Missing"};
+  const next={id:"EXP-"+nextNumber,person:employee,initials:employee.split(/\s+/).map(v=>v[0]).join("").slice(0,2).toUpperCase(),department:newDepartment,category:newCategory,merchant:merchant.trim(),date,amount:value,description:description.trim(),status:"Pending",receipt:receiptName?"Not uploaded":"Missing"};
   setItems(current=>[next,...current]);setShowSubmit(false);setMerchant("");setAmount("");setDescription("");setReceiptName("");
   setNotice("Expense added to this browser preview queue. The selected receipt was not uploaded; no payment, email, or backend record was created.");
  };
