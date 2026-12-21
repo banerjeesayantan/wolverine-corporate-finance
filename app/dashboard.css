@@ -146,3 +146,19 @@
 .organization-switcher{position:relative;z-index:100}
 .org-switcher-menu{max-width:calc(100vw - 24px);box-sizing:border-box;z-index:102}
 .org-menu-dismiss{z-index:101}
+
+
+/* ChatGPT-style logo affordance: hover the logo itself to reveal the open control. */
+.brand-home-toggle{position:relative;overflow:hidden}
+.brand-open-icon{display:none;position:absolute;inset:0;margin:auto;color:var(--lime)}
+.brand-logo-letter{display:block}
+.sidebar-collapsed .brand-home-toggle:hover .brand-logo-letter{opacity:0}
+.sidebar-collapsed .brand-home-toggle:hover .brand-open-icon{display:block}
+.sidebar-collapsed .brand-home-toggle:hover{background:#151815;color:var(--lime);filter:none}
+@media(min-width:801px){
+  .sidebar:not(.sidebar-collapsed) .brand-home-toggle{cursor:default}
+  .sidebar:not(.sidebar-collapsed) .brand-home-toggle:hover{filter:none}
+  .sidebar:not(.sidebar-collapsed) .sidebar-collapse-toggle{display:grid!important;position:static;margin-left:auto;top:auto;right:auto}
+  .sidebar-collapsed .brand{justify-content:center;gap:0}
+  .sidebar-collapsed .brand-home-toggle{cursor:pointer}
+}
