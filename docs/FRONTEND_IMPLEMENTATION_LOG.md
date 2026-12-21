@@ -319,3 +319,36 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Latest code commit: `287363217b9677c4565ca06bd35b8753f16fc864`.
 
 **Status:** Step 2 — IN PROGRESS pending a green CI run on the latest commit and manual visual review.
+
+
+## 2026-12-21 — Step 3 Expenses implementation
+
+### Implemented
+- Expanded expense search to include IDs, employees, merchants, descriptions, departments, categories, and statuses.
+- Added composable department, status, and category filters with a visible clear-filters recovery action.
+- Added filtered CSV export with escaped fields, a UTF-8 BOM, and an explicitly illustrative filename.
+- Corrected expense amount presentation to preserve cents.
+- Hardened local claim creation with required business purpose, amount precision/range validation, and collision-safe sequential preview IDs.
+- Corrected receipt semantics: selecting a local file does not mark it uploaded or attached. New preview claims show either Missing or Not uploaded, and the detail policy signals explain the distinction.
+- Added accessible modal semantics, Escape dismissal, initial focus, and focus restoration for expense review and submission.
+- Kept status changes explicitly local-preview-only; no payment or reimbursement is implied.
+- Added nine Playwright acceptance tests for totals, search/filter/reset, filtered CSV, claim creation, receipt honesty, review dialog keyboard behavior, local status changes, validation, and six responsive widths.
+- Added the typed future Expenses contract at `lib/contracts/expenses.ts` and the endpoint/state/security boundary documentation at `docs/API_CONTRACTS/EXPENSES.md`.
+
+### Current boundary
+- Expense records and review status remain illustrative browser-memory state and reset on refresh.
+- Receipt selection is not uploaded or stored.
+- No backend, database, authentication, organization data isolation, approval engine, audit service, payment, or reimbursement integration was implemented.
+
+### Commits
+- Expense register workflow implementation: `3607e22d99e3f7b8df4ae32722fcc40a92214555`
+- Receipt/export and dialog corrections: `b9de2a5f2e5928bf2f3487692d31834842b6e8b9`
+- Expense browser acceptance suite: `4d55ac20f8e10379dfd395b36bf264286d0009f3`
+- Typed frontend contract: `b153f353b19d1277a5575c9f36e3164735f4b71e`
+- API contract documentation: `43e53fb523e21b582f67e651a05829f7f1c50c7a`
+
+### Verification
+- Pending final TypeScript, lint, production build, and Playwright run on the latest commit.
+- Automated viewport checks are included; no manual visual review or latest Vercel deployment is claimed.
+
+**Status:** Step 3 — IN PROGRESS.
