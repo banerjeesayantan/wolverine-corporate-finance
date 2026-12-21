@@ -1023,3 +1023,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Sidebar links retain the same button-like visual treatment. */
 .nav-item{text-decoration:none;color:inherit}
+
+
+/* Overview department utilization labels */
+.allocation-item>div:first-child span small{margin-left:7px;color:#879383;font-size:9px;font-weight:500}
