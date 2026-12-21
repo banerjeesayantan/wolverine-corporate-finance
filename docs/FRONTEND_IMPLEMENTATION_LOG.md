@@ -308,3 +308,14 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - No Step 2 PASS should be announced until the final validation run is green and all page-level acceptance checks are reviewed.
 
 **Status:** Step 2 — IN PROGRESS.
+
+
+### Step 2 follow-up — browser-test selector and responsive hardening
+- CI confirmed TypeScript, ESLint, and production build passed on the first Budgets implementation.
+- Browser acceptance exposed an ambiguous accessible name for the draft Department select. The control now has the unique accessible name `Budget department`, and tests target that exact role/name.
+- Added autofocus to the budget-name field when the create dialog opens.
+- Added dialog max-height/scroll containment and narrow-phone layout refinements.
+- Earlier browser run: 12 passed, 2 failed. Both failures were strict-locator ambiguity in the tests, not a failed budget calculation or draft-creation assertion. The corrected selectors are being revalidated.
+- Latest code commit: `287363217b9677c4565ca06bd35b8753f16fc864`.
+
+**Status:** Step 2 — IN PROGRESS pending a green CI run on the latest commit and manual visual review.
