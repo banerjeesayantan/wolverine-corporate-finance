@@ -23,23 +23,21 @@ const expenses = [
 ];
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
     <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
       <div className="brand"><div className="brand-mark">W</div><span>WOLVERINE</span><span className="brand-ai">AI</span><button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
-      <button className="org-switch"><div className="org-avatar">N</div><div className="org-copy"><strong>Northstar Labs</strong><span>Enterprise workspace</span></div><ChevronDown size={15}/></button>
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <button key={item.label} className={`nav-item ${item.active ? "active" : ""}`} onClick={() => item.active ? onClose() : undefined} disabled={!item.active}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">4</span>}</button>)}</section>)}
-        <section className="nav-group"><p className="nav-label">PREFERENCES</p><button className={`nav-item ${settingsOpen ? "active-subtle" : ""}`} onClick={() => setSettingsOpen(!settingsOpen)}><Settings2 size={18}/><span>Settings</span><ChevronDown className={`settings-chevron ${settingsOpen ? "rotated" : ""}`} size={15}/></button>{settingsOpen && <div className="subnav"><span>Organization profile</span><span>Members & roles</span><span>Financial periods</span><span>Integrations</span><span>Audit history</span><span>Notifications</span><span>Preferences</span></div>}</section>
       </div>
-      <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="profile-row"><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><button aria-label="Sign out" className="icon-button"><LogOut size={16}/></button></div></div>
+      <div className="sidebar-bottom"><button className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Visit our help center</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button><Settings2 size={15}/> Settings</button><button><Users size={15}/> Members & roles</button><button><ShieldCheck size={15}/> Security & access</button><button><LogOut size={15}/> Sign out</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
   </>;
 }
 
 function Topbar({ onMenu }: { onMenu: () => void }) {
-  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>Overview</strong></div><div className="top-actions"><button className="search-trigger"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile">SB</div></div></header>;
+  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><button className="top-org-switch"><div className="org-avatar">N</div><span className="top-org-copy"><strong>Northstar Labs</strong><small>Enterprise workspace</small></span><ChevronDown size={15}/></button><div className="top-actions"><button className="search-trigger"><Search size={16}/><span>Search anything...</span><kbd><Command size={11}/> K</kbd></button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="top-profile">SB</div></div></header>;
 }
 
 function MetricCard({ title, value, change, note, icon: Icon, positive = true }: { title: string; value: string; change: string; note: string; icon: React.ElementType; positive?: boolean }) {
