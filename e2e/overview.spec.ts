@@ -64,6 +64,15 @@ test("Overview actions navigate to the correct pages and browser Back returns", 
   await expect(page.getByRole("heading", { name: "Expense Management" })).toBeVisible();
 });
 
+test("an Overview expense row opens the matching expense detail", async ({ page }) => {
+  await page.getByRole("button", { name: "View EXP-2048 in expenses" }).click();
+  await expect(page).toHaveURL(/\\/expenses\\?expenseId=EXP-2048$/);
+  await expect(page.getByRole("heading", { name: "Figma, Inc." })).toBeVisible();
+  await page.getByRole("button", { name: "Close review" }).click();
+  await expect(page).toHaveURL(/\\/expenses$/);
+  await expect(page.getByRole("heading", { name: "Expense Management" })).toBeVisible();
+});
+
 test("mobile navigation opens and routes correctly", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "Open navigation" }).click();
