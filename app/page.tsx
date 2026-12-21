@@ -435,7 +435,7 @@ function ExpenseManagementPage(){
   const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){setShowSubmit(false);if(selected!==null){setSelected(null);if(new URLSearchParams(window.location.search).has("expenseId"))router.replace(getPathForPage("Expenses"),{scroll:false});reviewTriggerRef.current?.focus();}}};
   window.addEventListener("keydown",onKeyDown);
   return()=>window.removeEventListener("keydown",onKeyDown);
- },[showSubmit,selected]);
+ },[showSubmit,selected,router]);
  useEffect(()=>{const requestedId=new URLSearchParams(window.location.search).get("expenseId");if(requestedId&&initialManagedExpenses.some(item=>item.id===requestedId))setSelected(requestedId);},[]);
  const closeDetail=()=>{setSelected(null);if(new URLSearchParams(window.location.search).has("expenseId"))router.replace(getPathForPage("Expenses"),{scroll:false});reviewTriggerRef.current?.focus();};
  const chosen=items.find(x=>x.id===selected);
