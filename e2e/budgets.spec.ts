@@ -21,7 +21,7 @@ test("creates a draft without changing approved budget totals", async ({ page })
   await page.getByRole("button", { name: "Create budget" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel("Budget name").fill("Customer Success Expansion");
-  await page.getByLabel("Department").selectOption("Sales & Growth");
+  await page.getByRole("combobox", { name: "Budget department" }).selectOption("Sales & Growth");
   await page.getByLabel("Budget owner").fill("Jordan Lee");
   await page.getByLabel("Requested allocation (USD)").fill("125000");
   await page.getByRole("button", { name: "Create draft" }).click();
@@ -36,7 +36,7 @@ test("creates a draft without changing approved budget totals", async ({ page })
 test("rejects duplicate department budget names", async ({ page }) => {
   await page.getByRole("button", { name: "Create budget" }).click();
   await page.getByLabel("Budget name").fill("Engineering Platform & Infrastructure");
-  await page.getByLabel("Department").selectOption("Engineering");
+  await page.getByRole("combobox", { name: "Budget department" }).selectOption("Engineering");
   await page.getByLabel("Budget owner").fill("Jordan Lee");
   await page.getByLabel("Requested allocation (USD)").fill("50000");
   await page.getByRole("button", { name: "Create draft" }).click();
