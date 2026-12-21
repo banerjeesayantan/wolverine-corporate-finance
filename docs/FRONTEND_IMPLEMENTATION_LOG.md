@@ -62,3 +62,32 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Backend/API integration; explicitly out of scope for this phase.
 
 **Status:** Route foundation source changes are committed and re-fetched from GitHub. Runtime and CI verification remain pending.
+
+
+## 2026-12-21 — Overview page interaction pass
+
+### Implemented
+- Replaced the Overview **Create budget** alert with navigation to the Budgets page.
+- Connected **View department budgets** to Departments and **View all** / each expense-row action to Expenses.
+- Made the Recent expenses status filter functional for All, Pending, Approved, and In review; the table and empty state respond to the selected filter.
+- Added a CSV export of the currently visible illustrative expense rows. The filename explicitly identifies the export as illustrative; it does not imply live finance data.
+- Connected the Overview reporting-period control to the displayed period state and removed the duplicate inert chart-period button.
+- Made the illustrative-data notice persistent so it cannot be dismissed while sample financial figures remain visible.
+- Corrected the allocation count to five departments and changed the footer from “All systems operational” to an honest preview / no-live-integrations status.
+- Added dark-theme styling for the expense filter menu and empty state.
+
+### Source verification
+- Changes committed to `feat/organization-switcher` in the commits listed below.
+- Re-fetched the Overview source and stylesheet from GitHub after the changes; verified the navigation handlers, filter state, CSV export handler, persistent sample-data notice, and preview footer are present.
+
+### Not yet verified
+- Next.js build, lint, TypeScript check, and automated tests have not been run.
+- Browser interaction, CSV download behavior, keyboard/accessibility behavior, and responsive visual QA have not been run.
+- Overview figures and records remain illustrative fixtures. No backend/API integration or organization-specific financial data isolation was implemented in this frontend-only slice.
+
+### Commits
+- Overview interactions: `70de233cd963fb1ba43819d6d1e8b54dfc35d065`
+- Preview and CSV formatting correction: `4cadc1c76840a41b17ead32cb70380a00de2ffd9`
+- Overview filter styling: `7c299aaecf1d0cc59ff8a651b0ade4e7318d0116`
+
+**Status:** Overview source changes are committed. Runtime and visual verification remain pending.
