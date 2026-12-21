@@ -120,3 +120,29 @@
   .sidebar{transition:width .12s ease,flex-basis .12s ease,padding .12s ease}
   .sidebar-collapsed .sidebar-collapse-toggle{display:none!important}
 }
+
+
+/* Click-only sidebar toggle: hovering the collapsed rail never expands it. */
+@media(min-width:801px){
+  .sidebar-collapsed,
+  .sidebar-collapsed:hover{width:76px;flex-basis:76px;padding-left:10px;padding-right:10px}
+  .sidebar-collapsed .sidebar-collapse-toggle,
+  .sidebar-collapsed:hover .sidebar-collapse-toggle{display:none!important}
+  .sidebar-collapsed:hover .brand{justify-content:center;gap:0;padding:0}
+  .sidebar-collapsed:hover .brand>span{display:none}
+  .sidebar-collapsed:hover .nav-label{display:none}
+  .sidebar-collapsed:hover .nav-item{justify-content:center;gap:0;padding:0}
+  .sidebar-collapsed:hover .nav-item>span{display:none}
+  .sidebar-collapsed:hover .help-card{justify-content:center;padding:9px 0}
+  .sidebar-collapsed:hover .help-card>div:nth-child(2),
+  .sidebar-collapsed:hover .help-card>svg{display:none}
+  .sidebar-collapsed:hover .profile-row{justify-content:center;padding-left:0;padding-right:0}
+  .sidebar-collapsed:hover .profile-copy,
+  .sidebar-collapsed:hover .admin-chevron{display:none}
+  .sidebar-collapsed:hover .admin-menu{left:84px}
+}
+.brand-home-toggle{display:grid;place-items:center}
+.brand-home-toggle svg{width:17px;height:17px}
+.organization-switcher{position:relative;z-index:100}
+.org-switcher-menu{max-width:calc(100vw - 24px);box-sizing:border-box;z-index:102}
+.org-menu-dismiss{z-index:101}
