@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, ChevronDown, Building2 } from "lucide-react";
 
 export type OrganizationOption = {
@@ -22,6 +22,7 @@ export function OrganizationSwitcher({
   onOrganizationChange,
 }: OrganizationSwitcherProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const activeOrganization =
     organizations.find((organization) => organization.id === activeOrganizationId) ??
     organizations[0];
@@ -29,17 +30,15 @@ export function OrganizationSwitcher({
   if (!activeOrganization) return null;
 
   return (
-    <div className="organization-switcher">
+    <div className="organization-switcher" onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); triggerRef.current?.focus(); } }}>
       <button
+        ref={triggerRef}
         type="button"
         className="top-org-switch"
         aria-label={`Switch organization. Current organization: ${activeOrganization.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
-        }}
       >
         <span className="org-avatar">{activeOrganization.initials}</span>
         <span className="top-org-copy">
@@ -55,6 +54,7 @@ export function OrganizationSwitcher({
             type="button"
             className="org-menu-dismiss"
             aria-label="Close organization menu"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           />
           <div className="org-switcher-menu" role="menu" aria-label="Organizations">
