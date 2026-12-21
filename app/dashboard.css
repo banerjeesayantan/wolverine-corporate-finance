@@ -997,3 +997,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .nav-scroll::-webkit-scrollbar{display:none;width:0;height:0}
 
+
+
+/* Product-wide copy cleanup: keep page headers focused on their primary task. */
+.page-heading > div > .page-subtitle,
+.ai-page-heading > div > .page-subtitle{display:none!important}
+.insights-overall-status,
+.insights-preview-note,
+.vendor-preview-note,
+.reports-preview-note,
+.ai-disclaimer,
+.notifications-disclaimer,
+.vendor-table-footnote,
+.reports-footnote,
+.insights-disclaimer,
+.reports-data-caption,
+.module-demo-note,
+.vendor-detail-note,
+.vendor-form-note,
+.settings-save-note,
+.overview-utilization-visual > p,
+.page-footer > span:last-child,
+.department-foot > span:last-child{display:none!important}
