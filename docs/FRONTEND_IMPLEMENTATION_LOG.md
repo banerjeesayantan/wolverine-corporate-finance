@@ -109,6 +109,7 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Added keyboard focus containment, Escape handling, focus return to the search trigger, and expanded-state semantics; changed the results container to a simpler accessible group rather than claiming unsupported listbox behavior.
 - Added a narrow-phone topbar layout that hides secondary profile metadata while retaining workspace selection, search, and notifications.
 - Made the admin menu’s Security & Access action open the Security section directly; ordinary Settings navigation continues to open General.
+- Improved organization-switcher keyboard dismissal and focus restoration; removed the invisible outside-click surface from the tab order.
 
 ### Source verification
 - Re-fetched the changed page and stylesheet from GitHub after the commits.
@@ -132,5 +133,6 @@ This file records verified frontend work on `feat/organization-switcher`. A comm
 - Narrow-phone topbar layout: `9c6fed0bb16cf1858745eb2e968da437d9c05a6b`
 - Search dialog expanded-state semantics: `60b83303b9b60f44dd982a70548f68c5ef1022b6`
 - Direct Security settings navigation: `fef0f3dc3ff7f306b20f26f9cec97878e11473eb`
+- Organization-switcher keyboard accessibility: `184f936849243ef3f768bd897f76ab7ed2aa871f`
 
 **Status:** Overview functionality is substantially implemented and source-checked. Step 1 is not yet marked PASS because runtime, type, build, accessibility, and responsive verification are still outstanding.
