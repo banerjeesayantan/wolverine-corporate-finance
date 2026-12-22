@@ -455,13 +455,18 @@ A page is not verified because it renders or looks complete. Mark an item **Veri
 
 Work in small, reviewable slices. Complete and verify shared dependencies before relying on them across pages. The audit may justify adjusting the order, but every change must remain traceable to this plan.
 
-### Phase 0 — Audit and baseline
+### Phase 0 — Audit, repair, and baseline verification
+
+Phase 0 includes both the audit and the remediation required to establish a trustworthy baseline. The eight cross-page journeys in Section 4 are **Phase 0 acceptance criteria**; they must not be deferred to Phases 3–7.
 
 - Inspect all 13 pages, shared components, routes, styles, dependencies, and existing tests.
-- Identify dead controls, misleading/fake data, missing states, navigation defects, responsive issues, and duplicated implementation.
-- Build the page/component/action/route inventory and initial completion matrix.
+- Identify and fix dead controls, misleading/fake data, missing states, navigation defects, responsive issues, and duplicated implementation.
+- Build and maintain the page/component/action/route inventory and completion matrix.
+- Implement all eight Section 4 journeys with real frontend routes, record identifiers, shared preview state where required, preserved list/filter/return context, and explicit integration boundaries.
+- Add a dedicated Playwright end-to-end test for each of the eight journeys; verify direct entry, refresh where applicable, decision/state continuity, return navigation, and safe invalid-context recovery.
 - Record actual build, lint, typecheck, and test results; do not assume they pass.
 - Record current deployment state separately from local and CI verification.
+- Keep Phase 0 **In progress** until all eight journey tests, the 13-route/history matrix, responsive checks, accessibility checks, and CI evidence pass. A source-level link or a passing test-file parse is not sufficient.
 
 #### Initial audit evidence snapshot — 23 December 2026
 
@@ -569,7 +574,7 @@ Work in small, reviewable slices. Complete and verify shared dependencies before
 | 7 | Team member → role/access context → team directory | Team & Access supports member search, role selection, status changes in preview, and a general role guide. | **Partial / blocked:** role information is editable inline and the role guide is generic; no member detail/access-context route exists. |
 | 8 | Settings → save or cancel → return without losing the user's place | Settings has local tabs and a save action that briefly reports saved locally; preferences remain component state. | **Partial / blocked:** there is no cancel/dirty-state flow or return destination. The save action does not persist to a service and must not be represented as a server save. |
 
-**Probe conclusion:** 0/8 journeys are end-to-end verified. Journeys 1, 4, 7, and 8 have useful partial UI behavior but lack the required connected navigation/state flow. Journeys 2, 3, 5, and 6 lack essential cross-page links or shared record context. This is a frontend integration gap, not a reason to invent backend behavior.
+**Initial probe conclusion:** 0/8 journeys were end-to-end verified at the time of this source audit. This is the baseline finding, not the current implementation status. Follow-up implementation and test evidence is recorded below.
 
 **Implementation order:** start with Journey 1 and define stable query-context conventions; then reuse the same route/context pattern for Journeys 2–7. Handle Journey 8 separately with explicit local dirty-state/save/cancel semantics and truthful preview messaging. Each journey must receive a dedicated Playwright test only after its intended frontend path exists.
 
@@ -590,10 +595,30 @@ The application has a broad set of existing frontend screens and useful local pr
 **Phase 0 closeout still required**
 
 - Finish the per-page component/action/route inventory, including every visible button, menu item, form, filter, row action, and empty/error state.
-- Verify all 13 direct routes, refresh, browser Back/Forward, and the eight cross-page journeys in Section 4.
+- Verify all 13 direct routes, refresh, browser Back/Forward, and all eight Section 4 journeys with dedicated Playwright tests.
+- Verify cross-page query context, local preview decision continuity, notification drill-through, report/insight filtering, team access context, and Settings save/cancel return behavior.
 - Capture full viewport and accessibility evidence for every page class.
 - Confirm the current Vercel deployment result independently from the GitHub Actions result.
-- Keep the matrix statuses at In progress until the corresponding evidence exists. The current source/CI snapshot is a baseline, not Phase 0 completion.
+- Keep Phase 0 **In progress** until the corresponding automated and manual evidence exists. A journey implementation is not a verified journey until its test passes.
+
+
+### Phase 0 journey remediation — implementation evidence (23 December 2026)
+
+Implementation is underway on `feat/organization-switcher`. The following frontend navigation paths and acceptance coverage have been added:
+
+- Budget detail → department context → project budgets → department expense register, with query-based context and a return path.
+- Expense detail → corresponding approval review → local decision → expense detail, using browser-session preview state so the decision is reflected after route navigation without claiming backend persistence.
+- Department detail → mapped department budget, projects, and expenses.
+- Vendor profile → contract/spend context → vendor directory; profile values remain explicitly illustrative.
+- Notification → related approval, budget, team member, or report workflow → inbox return path.
+- Report department rows → matching department-filtered expense register; insight department drill-through remains a required verification item.
+- Team directory → member role/access detail → directory.
+- Settings → session-only preview save or cancel → prior route, with same-origin return-path validation.
+- Added `e2e/workflows.spec.ts` with eight dedicated journey tests. These tests are pending CI execution; they are not yet recorded as passed.
+
+**Important boundary:** session storage is used only to retain explicitly labelled browser-session preview state for the frontend journey. It is not server persistence, a real approval, an audit event, a payment, or an authorization control.
+
+**Current status:** Phase 0 remains **In progress**. Do not mark any journey Verified until its corresponding Playwright test passes and any failures are fixed.
 
 ### Phase 1 — Shared frontend foundation
 
