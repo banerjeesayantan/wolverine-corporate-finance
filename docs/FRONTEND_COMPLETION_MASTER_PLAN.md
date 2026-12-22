@@ -520,6 +520,53 @@ Work in small, reviewable slices. Complete and verify shared dependencies before
 6. Responsive CSS breakpoints exist, and some page specs check overflow at multiple widths. The full required viewport matrix has not been verified for all 13 areas.
 7. Accessibility behavior is partially implemented (including some Escape/focus handling), but a complete keyboard, dialog focus, status announcement, and assistive-technology audit is outstanding.
 
+### Follow-up audit — action inventory and deployment evidence (23 December 2026)
+
+**Source reviewed:** `app/page.tsx`, `lib/page-routes.ts`, `app/[section]/page.tsx`, `app/globals.css`, `playwright.config.ts`, and the three existing Playwright specs.  
+**Branch head at review:** `bf2b552112d822fd3ec1b5d9041bec1179f666b2`.  
+**Important:** control counts below are static JSX source counts, not runtime-rendered totals; repeated rows and conditional branches can produce more rendered controls.
+
+**Page-level control inventory**
+
+| Product area / component | Static controls found | Existing behavior evidenced in source |
+| --- | --- | --- |
+| Overview (`Home`) | 7 buttons plus row actions; filter menu; CSV export | Create-budget and department navigation; expense status filter; export; View all; row opens `/expenses?expenseId=...`. |
+| Budgets | 14 buttons, 2 forms, 5 inputs, 5 selects, 1 textarea | Create draft, details dialog, search/department/status filters, clear filters, CSV export, reallocation draft proposal and client-side validation. |
+| Expenses | 13 buttons, 1 form, 6 inputs, 5 selects, 1 textarea | Search and filters, clear filters, CSV export, add-to-preview expense form, local receipt selection (not upload), review dialog, local status changes. |
+| Approvals | 7 buttons, 1 input, 3 selects, 1 textarea | Review dialog, approve/reject local decision actions, close/dismiss notice. |
+| Departments | 6 buttons, 1 form, 4 inputs | Add-to-preview department form, detail dialog, cancel/close. |
+| Project Budgets | 7 buttons, 1 form, 6 inputs, 3 selects | New project-budget form and local details dialog. |
+| Team & Access | 7 buttons, 1 form, 3 inputs, 5 selects | Role guide, invite-to-preview form, local suspend/restore member state; Owner suspend action disabled. |
+| Vendor Management | 9 buttons, 1 form, 5 inputs, 4 selects | Add-vendor form, local vendor profile/details, notice dismissal. |
+| Notifications | 10 buttons | All/Unread/Read filters, mark all read, per-notification read/unread toggle; records are local preview state. |
+| AI Personal Assistant | 2 buttons, 1 form, 1 input | Prompt chips and send action call a predefined local reply function; not a live AI service. |
+| Reports & Analytics | 1 button, 2 selects | CSV export and filter selections; data remains illustrative. |
+| Financial Insights | 1 button, 2 selects | Expand/collapse insight signals and filter selections; data/calculations remain illustrative/local. |
+| Settings | 3 buttons, 1 input, 6 selects | Local section tabs, local preference switches, local save state; no persistence service. |
+| Shared Sidebar / Topbar | Navigation links, organization switcher, profile/admin menus, notification action | Main routes and admin routes use the shared route map. Help center and sign-out are explicitly disabled. Security & access routes into Settings. Topbar Personal account and Manage account currently only dismiss the menu and have no destination. |
+
+**Cross-page journey evidence**
+
+- Route configuration contains 13 page destinations: Overview, Budgets, Expenses, Approvals, Notifications, AI Personal Assistant, Reports & Analytics, Financial Insights, Departments, Team & Access, Project Budgets, Vendor Management, and Settings.
+- The dynamic section route validates the section and returns not-found for unknown names; it renders the shared Home entry point.
+- Existing Overview E2E tests cover navigation to Budgets, Departments, and Expenses, browser Back for the first two, and opening an expense record through the `expenseId` query parameter.
+- The Expenses E2E spec covers local review and status changes, but it does not prove a real approval-detail route or a persisted approval decision.
+- No dedicated E2E specs were found for Approvals, Notifications, AI Personal Assistant, Reports & Analytics, Financial Insights, Departments, Team & Access, Project Budgets, Vendor Management, or Settings.
+- The eight required journeys in Section 4 are therefore **not yet verified end to end**. Several current page actions open local dialogs or mutate local state rather than navigate to a connected record/detail route.
+- The Playwright config uses Desktop Chrome as its configured project. Existing specs manually check document overflow at 320, 375, 768, 1024, 1280, and 1600 px for Overview, Budgets, and Expenses only. This does not prove the full responsive acceptance matrix for all pages.
+
+**Current deployment evidence**
+
+- Vercel deployment for branch `feat/organization-switcher`, commit `bf2b552112d822fd3ec1b5d9041bec1179f666b2`, is now reported **READY**.
+- Deployment URL: `https://wolverine-corporate-finance-65gdk58zw.vercel.app`.
+- GitHub combined status for this documentation commit reports the Vercel check as success.
+- No GitHub Actions workflow run was returned for this documentation-only commit. This deployment status is not evidence that the application's existing E2E suite passed on this commit.
+- The latest recorded application CI evidence remains the earlier code commit and its 24-passed / 1-failed Playwright result documented above.
+
+**Audit conclusion**
+
+The application has a broad set of existing frontend screens and useful local preview interactions. It is not yet a connected finance product: domain data and mutations remain local/illustrative, many cross-page journeys are unverified, and most product areas lack dedicated E2E coverage. Keep the product UI and improve it incrementally; do not equate page presence or a successful Vercel deployment with functional completion.
+
 **Phase 0 closeout still required**
 
 - Finish the per-page component/action/route inventory, including every visible button, menu item, form, filter, row action, and empty/error state.
