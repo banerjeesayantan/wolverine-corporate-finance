@@ -81,7 +81,9 @@ export function OrganizationSwitcher({
                   className={selected ? "org-option org-option-active" : "org-option"}
                   key={organization.id}
                   onClick={() => {
-                    onOrganizationChange(organization.id);
+                    if (organization.id !== activeOrganization.id) {
+                      onOrganizationChange(organization.id);
+                    }
                     setOpen(false);
                   }}
                 >
