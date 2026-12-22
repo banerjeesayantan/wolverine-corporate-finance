@@ -10,7 +10,7 @@ import {
   ArrowDownRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard,
   Download, Ellipsis, FileText, Filter, LayoutDashboard, LogOut, Menu,
-  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X, UserRound
+  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
 } from "lucide-react";
 
 const navGroups = [
@@ -32,11 +32,13 @@ const expenses = [
 ];
 
 function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate, onSecuritySettings, pendingApprovalCount }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void; onSecuritySettings: () => void; pendingApprovalCount: number }) {
+  const [adminOpen, setAdminOpen] = useState(false);
+  const handleBrandToggle = () => { if (collapsed) onToggleCollapse(); else { onNavigate("Overview"); onClose(); } };
   const managementItems = [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }, { label: "Project Budgets", icon: Wallet }, { label: "Vendor Management", icon: Building2 }, { label: "Settings", icon: Settings2 }];
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={() => { if (collapsed) onToggleCollapse(); else { onNavigate("Overview"); onClose(); } }} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`nav-item ${activePage === item.label ? "active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={onClose}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">{pendingApprovalCount}</span>}</Link>)}</section>)}
       </div>
@@ -44,7 +46,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
         <p className="nav-label">ADMIN & ORGANIZATION</p>
         {managementItems.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`nav-item ${activePage === item.label ? "active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={onClose}><item.icon size={18}/><span>{item.label}</span></Link>)}
       </div>
-      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button></div>
+      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members &amp; roles</button><button onClick={() => { onSecuritySettings(); setAdminOpen(false); }}><ShieldCheck size={15}/> Security &amp; access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
   </>;
 }
