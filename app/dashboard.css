@@ -1035,16 +1035,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:420px){.budget-planning-page .page-heading .heading-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.budget-planning-page .page-heading .heading-actions .button{justify-content:center;padding-inline:9px}.budget-planning-page .budget-directory-header{padding:15px 13px}.budget-planning-page .budget-health-row{grid-template-columns:minmax(0,1fr) auto}.budget-planning-page .budget-health-values small{font-size:8px}}
 
 
-/* Sidebar information architecture: management belongs in the lower admin area. */
-.sidebar-admin{flex:0 0 auto;padding:12px 0 8px;border-top:1px solid #29332b;margin-top:8px}
-.sidebar-admin .nav-label{margin-bottom:7px}
-.sidebar-admin .nav-item{height:35px;margin:1px 0}
+/* Organization management is grouped inside the sidebar profile menu. */
 .sidebar-bottom{padding-top:7px}
 .sidebar-bottom .help-card{margin-bottom:0}
-.sidebar-collapsed .sidebar-admin .nav-label{display:none}
-.sidebar-collapsed .sidebar-admin .nav-item{justify-content:center;gap:0;padding:0}
-.sidebar-collapsed .sidebar-admin .nav-item>span{display:none}
-.sidebar-collapsed .sidebar-admin .nav-item svg{flex:0 0 auto}
+.admin-menu{max-height:min(72vh,440px);overflow-y:auto}
+.admin-menu-heading{font-size:8px;letter-spacing:1px;font-weight:750;color:#92998e;padding:5px 8px;margin:0 0 4px}
+.admin-menu-link{display:flex;align-items:center;gap:9px;width:100%;padding:9px 8px;border-radius:6px;color:#56604f;text-decoration:none;font-size:11px}
+.admin-menu-link:hover,.admin-menu-link.active{background:#f4f7ef;color:#34432c}
+.admin-menu-link svg{color:#77876a;flex:0 0 auto}
+.admin-menu-divider{height:1px;background:var(--line);margin:7px 2px}
 .account-menu-wrap{position:relative}
 .account-trigger{height:40px;display:flex;align-items:center;gap:9px;padding:3px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#dce5d5;cursor:pointer;text-align:left}
 .account-trigger:hover,.account-trigger[aria-expanded="true"]{background:#1b241d;border-color:#303b31}
