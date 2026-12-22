@@ -553,6 +553,26 @@ Work in small, reviewable slices. Complete and verify shared dependencies before
 - The Expenses E2E spec covers local review and status changes, but it does not prove a real approval-detail route or a persisted approval decision.
 - No dedicated E2E specs were found for Approvals, Notifications, AI Personal Assistant, Reports & Analytics, Financial Insights, Departments, Team & Access, Project Budgets, Vendor Management, or Settings.
 - The eight required journeys in Section 4 are therefore **not yet verified end to end**. Several current page actions open local dialogs or mutate local state rather than navigate to a connected record/detail route.
+
+### Cross-page journey probe audit — 23 December 2026
+
+**Method:** Read-only inspection of the current app/page.tsx, lib/page-routes.ts, and existing Overview, Budgets, and Expenses Playwright specs. This is a source-level capability probe, not a claim that a browser journey passed.
+
+| # | Required journey | Existing behavior found | Probe result / blocker |
+| --- | --- | --- | --- |
+| 1 | Overview → budget → department/project context → related expenses → return to budget | Overview can navigate to Budgets. Budgets exposes a details dialog with allocation, owner, department, and period. | **Partial / blocked:** the budget detail dialog has no navigable department, project, or related-expense destinations, and no return-to-budget context. |
+| 2 | Expense → approval detail → decision/result → expense or approval list | Expenses can open a local review dialog and change a local preview status. Approvals has a separate local queue and decision dialog. | **Blocked:** the two pages do not share a record/detail route or common decision state. A local expense status change is not an approval workflow. |
+| 3 | Department → department budget → related projects and expenses | Departments supports search, create-in-preview, and a local detail dialog with owner, members, and budget totals. | **Blocked:** department details do not link to the corresponding budget, project budgets, or filtered expenses. |
+| 4 | Vendor → related spend/contract context → vendor directory | Vendor Management exposes a local vendor profile dialog containing sample contract status, renewal, spend-to-date, risk, and contact fields. | **Partial / blocked:** profile facts are displayed, but no related spend/contract records or detail destinations exist. Closing the dialog returns to the directory only. |
+| 5 | Notification → referenced record/workflow → notification inbox | Notifications supports All/Unread/Read filters and local read/unread changes. The approval notification body references EXP-2048. | **Blocked:** notification rows and referenced IDs are not actionable links; there is no route from a notification to its expense or approval workflow. |
+| 6 | Report or insight → relevant filtered source records | Reports & Analytics and Financial Insights expose local filters and CSV/expand interactions. | **Blocked:** no drill-through navigation to a filtered source register was found. |
+| 7 | Team member → role/access context → team directory | Team & Access supports member search, role selection, status changes in preview, and a general role guide. | **Partial / blocked:** role information is editable inline and the role guide is generic; no member detail/access-context route exists. |
+| 8 | Settings → save or cancel → return without losing the user's place | Settings has local tabs and a save action that briefly reports saved locally; preferences remain component state. | **Partial / blocked:** there is no cancel/dirty-state flow or return destination. The save action does not persist to a service and must not be represented as a server save. |
+
+**Probe conclusion:** 0/8 journeys are end-to-end verified. Journeys 1, 4, 7, and 8 have useful partial UI behavior but lack the required connected navigation/state flow. Journeys 2, 3, 5, and 6 lack essential cross-page links or shared record context. This is a frontend integration gap, not a reason to invent backend behavior.
+
+**Implementation order:** start with Journey 1 and define stable query-context conventions; then reuse the same route/context pattern for Journeys 2–7. Handle Journey 8 separately with explicit local dirty-state/save/cancel semantics and truthful preview messaging. Each journey must receive a dedicated Playwright test only after its intended frontend path exists.
+
 - The Playwright config uses Desktop Chrome as its configured project. Existing specs manually check document overflow at 320, 375, 768, 1024, 1280, and 1600 px for Overview, Budgets, and Expenses only. This does not prove the full responsive acceptance matrix for all pages.
 
 **Current deployment evidence**
