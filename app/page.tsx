@@ -221,7 +221,7 @@ function DepartmentsPage() {
   };
   const selectedDepartment = departments.find(d=>d.id===selected);
   useEffect(()=>{const p=new URLSearchParams(window.location.search);const id=p.get("departmentId");const name=p.get("department");if(id&&departments.some(x=>x.id===id))setSelected(id);else if(name){const match=departments.find(x=>x.name.toLowerCase()===name.toLowerCase());if(match)setSelected(match.id);setQuery(name);}},[]);
-  return <div className="module-page">
+  return <div className="module-page"><WorkflowReturnLink/>
     <div className="page-heading"><div><p className="eyebrow">ORGANIZATION</p><h1>Departments</h1><p className="page-subtitle">Manage teams, department owners, and budget responsibility.</p></div><div className="heading-actions"><button className="button button-primary" onClick={()=>setShowCreate(true)}><Plus size={16}/>Add department</button></div></div>
     <section className="module-metrics">
       <div className="module-stat"><span>Total departments</span><strong>{departments.length}</strong><small>Across this workspace</small></div>
@@ -293,7 +293,7 @@ function TeamAccessPage() {
  const toggleStatus=(id:string)=>{setMembers(current=>current.map(m=>m.id===id?{...m,status:m.status==="Active"?"Suspended":"Active",lastActive:m.status==="Active"?"Access paused in preview":m.lastActive}:m));setNotice("Member status changed in this local preview only.");};
  const selectedMember=members.find(m=>m.id===selectedMemberId);
  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("memberId");if(id&&members.some(m=>m.id===id))setSelectedMemberId(id);},[]);
- return <div className="module-page team-access-page">
+ return <div className="module-page team-access-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">WORKSPACE ADMINISTRATION</p><h1>Team & Access</h1><p className="page-subtitle">Manage workspace members, invitations, and role-based access.</p></div><div className="heading-actions"><button className="button button-secondary" onClick={()=>setShowRoles(!showRoles)}><ShieldCheck size={15}/>{showRoles?"Hide role guide":"Role guide"}</button><button className="button button-primary" onClick={()=>setShowInvite(true)}><Plus size={16}/>Invite member</button></div></div>
   {notice&&<div className="team-notice"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
   <section className="module-metrics team-metrics"><div className="module-stat"><span>Total members</span><strong>{members.length}</strong><small>In this workspace preview</small></div><div className="module-stat"><span>Active members</span><strong>{activeCount}</strong><small>Active sample accounts</small></div><div className="module-stat"><span>Pending invitations</span><strong>{invitedCount}</strong><small>Not yet accepted</small></div><div className="module-stat"><span>Access roles</span><strong>{teamRoles.length}</strong><small>Defined role templates</small></div></section>
@@ -380,7 +380,7 @@ function BudgetPlanningPage(){
  },[showCreate,showReallocation,selected]);
  const chosen=budgets.find(b=>b.id===selected);
  useEffect(()=>{const p=new URLSearchParams(window.location.search);const id=p.get("budgetId");const dept=p.get("department");if(id&&budgets.some(x=>x.id===id))setSelected(id);if(dept)setDepartmentFilter(dept);},[]);
- return <div className="module-page budget-planning-page">
+ return <div className="module-page budget-planning-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">FINANCIAL PLANNING</p><h1>Budgets</h1><p className="page-subtitle">Manage department allocations, review available funds, and track draft plans.</p></div><div className="heading-actions"><button className="button button-secondary" type="button" onClick={exportBudgets}><Download size={15}/>Export CSV</button><button className="button button-primary" type="button" onClick={()=>{setNotice("");setShowCreate(true);}}><Plus size={16}/>Create budget</button></div></div>
   {notice&&<div className="team-notice" role="status" aria-live="polite"><span>{notice}</span><button type="button" onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
   <section className="module-metrics budget-metrics" aria-label="Budget summary">
@@ -439,7 +439,7 @@ function ApprovalsPage(){
  const chosen=items.find(x=>x.id===selected);
  useEffect(()=>{const p=new URLSearchParams(window.location.search);const id=p.get("approvalId");const expense=p.get("expenseId");const map:Record<string,string>={"EXP-2048":"APR-0084","EXP-2047":"APR-0083","EXP-2046":"APR-0082","EXP-2045":"APR-0081","EXP-2044":"APR-0080","EXP-2043":"APR-0078"};const target=id||(expense?map[expense]:null);if(target&&items.some(x=>x.id===target))setSelected(target);},[]);
  const decide=(id:string,next:"Approved"|"Rejected")=>{setItems(current=>current.map(x=>x.id===id?{...x,status:next}:x));setReviewNotes(current=>({...current,[id]:comment.trim()}));setSelected(null);setComment("");setNotice("Decision recorded in this local preview only. No real approval, payment, or audit event was created.");};
- return <div className="module-page approvals-page">
+ return <div className="module-page approvals-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">WORKSPACE · CONTROL & GOVERNANCE</p><h1>Approvals</h1><p className="page-subtitle">Review employee expenses and budget requests before a decision is made.</p></div></div>
   {notice&&<div className="team-notice"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
   <section className="module-metrics approval-metrics">
@@ -532,7 +532,7 @@ function ExpenseManagementPage(){
  const closeDetail=()=>{setSelected(null);if(new URLSearchParams(window.location.search).has("expenseId"))router.replace(getPathForPage("Expenses"),{scroll:false});reviewTriggerRef.current?.focus();};
  const chosen=items.find(x=>x.id===selected);
  const changeStatus=(id:string,next:string)=>{setItems(current=>current.map(x=>x.id===id?{...x,status:next}:x));closeDetail();setNotice("Status changed in this local preview only. No real approval, payment, or reimbursement was executed.");};
- return <div className="module-page expense-management-page">
+ return <div className="module-page expense-management-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">WORKSPACE · SPEND CONTROL</p><h1>Expense Management</h1><p className="page-subtitle">Review employee claims, supporting receipts, and policy exceptions across departments.</p></div><div className="heading-actions"><button className="button button-secondary" type="button" onClick={exportExpenses}><Download size={15}/>Export CSV</button><button className="button button-primary" type="button" onClick={event=>{setNotice("");submitTriggerRef.current=event.currentTarget;setShowSubmit(true);}}><Plus size={16}/>Submit expense</button></div></div>
   {notice&&<div className="team-notice" role="status" aria-live="polite"><span>{notice}</span><button type="button" onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
   <section className="module-metrics expense-metrics" aria-label="Expense summary">
@@ -587,7 +587,7 @@ function ProjectBudgetsPage(){
  };
  const chosen=projects.find(p=>p.id===selected);
  useEffect(()=>{const p=new URLSearchParams(window.location.search);const dept=p.get("department");const id=p.get("projectId");if(dept)setDepartment(dept);if(id&&projects.some(x=>x.id===id))setSelected(id);},[]);
- return <div className="module-page project-budgets-page">
+ return <div className="module-page project-budgets-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">PROJECT FINANCIAL CONTROL</p><h1>Project Budgets</h1><p className="page-subtitle">Track project allocations, committed costs, actual spend, and forecast exposure.</p></div><div className="heading-actions"><button className="button button-primary" onClick={()=>setShowCreate(true)}><Plus size={16}/>New project budget</button></div></div>
   {notice&&<div className="team-notice"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
   <section className="module-metrics project-budget-metrics">
@@ -627,6 +627,7 @@ const reportMonths = ["Jan","Feb","Mar","Apr","May","Jun"];
 
 function ReportsAnalyticsPage() {
  const [department,setDepartment]=useState("All departments");
+ useEffect(()=>{const value=new URLSearchParams(window.location.search).get("department");if(value)setDepartment(value);},[]);
  const [period,setPeriod]=useState("First half");
  const filtered=reportRows.filter(row=>(department==="All departments"||row.department===department)&&(period==="First quarter"?["Jan","Feb","Mar"].includes(row.month):period==="Second quarter"?["Apr","May","Jun"].includes(row.month):true));
  const totalBudget=filtered.reduce((sum,row)=>sum+row.budget,0);
@@ -644,7 +645,7 @@ function ReportsAnalyticsPage() {
  };
  const maxMonthly=Math.max(1,...monthly.flatMap(row=>[row.budget,row.actual]));
  const maxCategory=Math.max(1,...categories.map(row=>row.value));
- return <div className="reports-page">
+ return <div className="reports-page"><WorkflowReturnLink/>
   <div className="page-heading"><div><p className="eyebrow">FINANCIAL INTELLIGENCE</p><h1>Reports &amp; Analytics</h1><p className="page-subtitle">Understand spend, budget performance, and financial trends across your organization.</p></div><div className="heading-actions"><button className="button button-primary" onClick={exportCsv}><Download size={16}/>Export CSV</button></div></div>
   <div className="reports-preview-note"><span/> Sample reporting dataset · USD · Illustrative figures only</div>
   <section className="reports-toolbar"><div><label>Reporting period<select value={period} onChange={e=>setPeriod(e.target.value)}><option>First half</option><option>First quarter</option><option>Second quarter</option></select></label><label>Department<select value={department} onChange={e=>setDepartment(e.target.value)}><option>All departments</option>{departments.map(name=><option key={name}>{name}</option>)}</select></label></div><div className="reports-data-caption">Jan – Jun 2026 · Preview dataset</div></section>
@@ -667,6 +668,7 @@ const insightSample = [
 ];
 function FinancialInsightsPage() {
  const [department,setDepartment]=useState("All departments");
+ useEffect(()=>{const value=new URLSearchParams(window.location.search).get("department");if(value)setDepartment(value);},[]);
  const [period,setPeriod]=useState("Current quarter");
  const [expanded,setExpanded]=useState("runway");
  const rows=insightSample.filter(row=>department==="All departments"||row.department===department).map(row=>({...row,budget:period==="Previous quarter"?Math.round(row.budget*.92):row.budget,actual:period==="Previous quarter"?row.prior:row.actual}));
@@ -687,7 +689,7 @@ function FinancialInsightsPage() {
   {id:"overrun",severity:overRows.length?"critical":highRows.length?"watch":"stable",label:"Potential overrun",title:overRows.length?overRows.length+" department(s) exceed their allocation":highRows.length?highRows.length+" department(s) are above 85% utilization":"No immediate allocation breach detected",evidence:overRows.length?overRows.map(r=>r.department).join(", "):highRows.length?highRows.map(r=>r.department).join(", "):"All selected departments are below the watch threshold",action:"Validate forecast assumptions and consider a budget transfer or formal reforecast.",detail:"The watch threshold is 85% of allocation. A breach occurs when actual plus committed spend exceeds budget. Thresholds are illustrative and configurable in a production policy engine."}
  ];
  const severityText=(value: string)=>value==="critical"?"Needs review":value==="watch"?"Monitor":"On track";
- return <div className="insights-page">
+ return <div className="insights-page"><WorkflowReturnLink/>
   <section className="insights-controls"><label>Analysis period<select value={period} onChange={e=>setPeriod(e.target.value)}><option>Current quarter</option><option>Previous quarter</option></select></label><label>Department<select value={department} onChange={e=>setDepartment(e.target.value)}><option>All departments</option>{insightSample.map(row=><option key={row.department}>{row.department}</option>)}</select></label><span>Last calculated from preview figures</span></section>
   <section className="insights-summary-grid">
    <article><span>Budget utilization</span><strong>{utilization}%</strong><div className="insights-meter"><i style={{width:Math.min(100,utilization)+"%"}}/></div><small>{formatMoney(totalActual)} actual spend</small></article>
@@ -699,7 +701,7 @@ function FinancialInsightsPage() {
    <article className="panel insights-signal-panel"><div className="panel-header"><div><h2>Priority signals</h2><p>Calculated from allocation and spend thresholds</p></div><span className="insights-signal-count">{insights.length} signals</span></div>
     <div className="insights-signal-list">{insights.map(item=><div className={"insight-signal "+item.severity} key={item.id}><button className="insight-signal-toggle" onClick={()=>setExpanded(expanded===item.id?"":item.id)} aria-expanded={expanded===item.id}><span className="insight-severity-dot"/><span className="insight-signal-copy"><small>{item.label} · {severityText(item.severity)}</small><strong>{item.title}</strong><em>{item.evidence}</em></span><ChevronDown size={16} className={expanded===item.id?"insight-chevron open":"insight-chevron"}/></button>{expanded===item.id&&<div className="insight-signal-detail"><p>{item.detail}</p><strong>Suggested action</strong><span>{item.action}</span></div>}</div>)}</div>
    </article>
-   <article className="panel insights-department-panel"><div className="panel-header"><div><h2>Department exposure</h2><p>Actual plus committed vs. approved budget</p></div></div><div className="insights-dept-list">{departmentRank.map(row=>{const pct=Math.round((row.actual+row.committed)/row.budget*100);return <div className="insights-dept-row" key={row.department}><div><strong>{row.department}</strong><span className={pct>=100?"insights-pct-critical":pct>=85?"insights-pct-watch":""}>{pct}%</span></div><div className="insights-dept-track"><i className={pct>=100?"critical":pct>=85?"watch":""} style={{width:Math.min(100,pct)+"%"}}/></div><small>{formatMoney(row.actual+row.committed)} of {formatMoney(row.budget)}</small></div>})}{departmentRank.length===0&&<p className="insights-empty">No department data for this selection.</p>}</div></article>
+   <article className="panel insights-department-panel"><div className="panel-header"><div><h2>Department exposure</h2><p>Actual plus committed vs. approved budget</p></div></div><div className="insights-dept-list">{departmentRank.map(row=>{const pct=Math.round((row.actual+row.committed)/row.budget*100);return <div className="insights-dept-row" key={row.department}><div><strong>{row.department}</strong><span className={pct>=100?"insights-pct-critical":pct>=85?"insights-pct-watch":""}>{pct}%</span></div><div className="insights-dept-track"><i className={pct>=100?"critical":pct>=85?"watch":""} style={{width:Math.min(100,pct)+"%"}}/></div><small>{formatMoney(row.actual+row.committed)} of {formatMoney(row.budget)}</small><Link className="text-link" href={buildWorkflowHref("Expenses",{department:row.department},currentWorkflowPath())}>View expenses</Link></div>})}{departmentRank.length===0&&<p className="insights-empty">No department data for this selection.</p>}</div></article>
   </section>
   <section className="panel insights-action-panel"><div className="panel-header"><div><h2>Recommended review actions</h2><p>Practical next steps for finance and budget owners</p></div></div><div className="insights-actions-list"><div><span>01</span><p><strong>Validate open commitments</strong><small>Confirm purchase orders and recurring obligations are reflected before releasing more budget.</small></p></div><div><span>02</span><p><strong>Review departments above 85%</strong><small>Ask owners for a month-end forecast and expected remaining spend.</small></p></div><div><span>03</span><p><strong>Reconcile actuals before reforecasting</strong><small>Compare expense submissions and accounting records to avoid decisions based on incomplete data.</small></p></div></div><p className="insights-disclaimer">These signals are transparent threshold calculations on sample values. They do not represent machine-learning predictions, connected accounting data, or autonomous financial advice.</p></section>
  </div>;
@@ -757,7 +759,7 @@ function VendorManagementPage() {
     setName("");setOwner("");setRenewal("");setEmail("");setShowCreate(false);
     setNotice("Vendor added to this local preview. No supplier record or contract was created in a backend.");
   };
-  return <div className="module-page vendor-page">
+  return <div className="module-page vendor-page"><WorkflowReturnLink/>
     <div className="page-heading"><div><p className="eyebrow">ORGANIZATION · PROCUREMENT</p><h1>Vendor Management</h1><p className="page-subtitle">Keep supplier relationships, contract dates, ownership, and spend in one workspace.</p></div><div className="heading-actions"><button className="button button-primary" onClick={()=>setShowCreate(true)}><Plus size={16}/>Add vendor</button></div></div>
     <div className="vendor-preview-note"><span/>Illustrative supplier register · Sample data only</div>
     <section className="vendor-metrics">
@@ -826,7 +828,7 @@ function NotificationsPage({ items, setItems }: { items: NotificationItem[]; set
   const visible=items.filter(item=>filter==="Unread"?!item.read:filter==="Read"?item.read:true);
   const markAll=()=>setItems(current=>current.map(item=>({...item,read:true})));
   const openRelated=(item:NotificationItem)=>{setItems(current=>current.map(row=>row.id===item.id?{...row,read:true}:row));const back=currentWorkflowPath();if(item.type==="approval")router.push(buildWorkflowHref("Approvals",{approvalId:"APR-0084",expenseId:"EXP-2048"},back));else if(item.type==="budget")router.push(buildWorkflowHref("Budgets",{department:"Engineering"},back));else if(item.type==="team")router.push(buildWorkflowHref("Team & Access",{memberId:"mem-06"},back));else router.push(buildWorkflowHref("Reports & Analytics",{department:"All departments"},back));};
-  return <div className="notifications-page">
+  return <div className="notifications-page"><WorkflowReturnLink/>
     <div className="page-heading"><div><p className="eyebrow">WORKSPACE ACTIVITY</p><h1>Notifications</h1><p className="page-subtitle">Stay on top of approvals, budget signals, reports, and team activity.</p></div><div className="heading-actions"><button className="button button-secondary" onClick={markAll} disabled={unread===0}><Check size={15}/>Mark all as read</button></div></div>
     <section className="panel notifications-panel">
       <div className="notifications-toolbar"><div><strong>Inbox</strong><span>{unread} unread</span></div><div className="notifications-filters">{["All","Unread","Read"].map(value=><button key={value} className={filter===value?"active":""} onClick={()=>setFilter(value)}>{value}</button>)}</div></div>
@@ -844,7 +846,7 @@ export default function Home() {
   const pathname = usePathname();
   const router = useRouter();
   const activePage = getPageFromPath(pathname) ?? "Overview";
-  const navigateToPage = (page: string) => { if (page === "Settings") setSettingsSection("General"); router.push(getPathForPage(page)); };
+  const navigateToPage = (page: string) => { if (page === "Settings") { setSettingsSection("General"); router.push(buildWorkflowHref("Settings",{},currentWorkflowPath())); return; } router.push(getPathForPage(page)); };
   const navigateToSecuritySettings = () => { setSettingsSection("Security"); router.push(getPathForPage("Settings")); };
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
