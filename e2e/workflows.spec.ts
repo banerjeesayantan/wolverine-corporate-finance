@@ -16,7 +16,7 @@ test("journey 1: budget to department, project, expenses, and back to budget", a
   await page.getByRole("link", { name: "Back to previous view" }).click();
   await page.getByRole("link", { name: "Back to previous view" }).click();
   await page.getByRole("link", { name: "Back to previous view" }).click();
-  await expect(page).toHaveURL(/\\/budgets\\?budgetId=BUD-2026-02/);
+  await expect(page).toHaveURL(/\/budgets\?budgetId=BUD-2026-02/);
   await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("journey 4: vendor profile exposes contract and spend context and returns t
 test("journey 5: notification opens the referenced approval and returns to inbox", async ({ page }) => {
   await page.goto("/notifications");
   await page.getByRole("button", { name: "Open related workflow" }).first().click();
-  await expect(page).toHaveURL(/\\/approvals\\?/);
+  await expect(page).toHaveURL(/\/approvals\?/);
   await expect(page.getByRole("heading", { name: "Annual design platform renewal" })).toBeVisible();
   await page.getByRole("link", { name: "Back to previous view" }).click();
   await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
@@ -67,7 +67,7 @@ test("journey 6: report department drill-through opens matching expense records"
   await page.goto("/reports");
   const engineeringRow = page.getByRole("row").filter({ hasText: "Engineering" });
   await engineeringRow.getByRole("link", { name: "View expenses" }).click();
-  await expect(page).toHaveURL(/\\/expenses\\?/);
+  await expect(page).toHaveURL(/\/expenses\?/);
   await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
   await expect(page.locator(".expense-table tbody tr")).toHaveCount(2);
   await page.getByRole("link", { name: "Back to previous view" }).click();
@@ -91,12 +91,12 @@ test("journey 8: settings save and cancel return to the previous view", async ({
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText("browser session preview only");
   await page.getByRole("button", { name: "Return to previous view" }).click();
-  await expect(page).toHaveURL(/\\/budgets\\?department=Engineering/);
+  await expect(page).toHaveURL(/\/budgets\?department=Engineering/);
   await expect(page.getByLabel("Filter by department")).toHaveValue("Engineering");
 
   await page.goto("/settings?returnTo=%2Fbudgets%3Fdepartment%3DProduct");
   await page.getByLabel("Organization name").fill("Discard this preview edit");
   await page.getByRole("button", { name: "Cancel changes" }).click();
-  await expect(page).toHaveURL(/\\/budgets\\?department=Product/);
+  await expect(page).toHaveURL(/\/budgets\?department=Product/);
   await expect(page.getByLabel("Filter by department")).toHaveValue("Product");
 });
