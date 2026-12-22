@@ -1,466 +1,534 @@
 # Wolverine AI — Frontend Completion Master Plan
 
-**Project:** Wolverine AI — Corporate Finance & Budget Management Platform  
+**Product:** Wolverine AI — Corporate Finance & Budget Management Platform  
 **Repository:** `banerjeesayantan/wolverine-corporate-finance`  
-**Working branch:** `feat/organization-switcher`  
-**Scope:** Frontend engineering and frontend integration readiness only  
-**Status:** Planning baseline — implementation and verification are tracked separately
+**Implementation branch:** `feat/organization-switcher`  
+**Delivery scope:** Frontend engineering and backend-integration readiness  
+**Plan status:** Authoritative project baseline; implementation and verification status must be recorded separately.
 
 ---
 
-## 1. Mission and scope
+## 1. Product objective and scope
 
-Complete the existing Wolverine AI frontend as a coherent, production-quality corporate fintech experience. The current set of pages is the starting point; the goal is not to add more page shells. Every existing page, component, control, route, and user journey must behave correctly.
+Complete the existing Wolverine AI frontend as a coherent, dependable B2B corporate-finance product. The existing application is the starting point. The objective is to finish its real workflows—not to add page shells, decorative controls, or disconnected demonstrations.
 
-**Backend implementation is explicitly out of scope for this phase.** Do not build database tables, server APIs, payment execution, authentication services, or backend infrastructure as part of this frontend plan. Instead, define precise, documented frontend contracts and integration boundaries so a future backend can connect without redesigning the interface.
+Every existing route and component must have a clear purpose, correct behavior, appropriate data state, and a usable path into related workflows.
 
-### Non-negotiable product rules
+### In scope
 
-1. No dead buttons, decorative controls that appear actionable, broken links, or fake success states.
-2. No fabricated financial figures or sample records presented as real company data.
-3. No component should be isolated if a user reasonably expects it to navigate to a related workflow.
-4. Every route must support loading, empty, error, not-found, and return/navigation states where applicable.
-5. Every page must work across mobile, tablet, laptop, and desktop layouts.
-6. Preserve the established dark, neutral visual identity. Green is a restrained semantic accent, not a page background or large surface color.
-7. Do not merge this work into `main` without explicit approval.
+- Frontend pages, shared components, navigation, interactions, responsive behavior, accessibility, and visual consistency.
+- Typed domain models, API contracts, data-access interfaces, and documented integration boundaries for a future backend.
+- Honest loading, empty, error, permission, validation, pending, and recovery experiences.
+- Automated tests and recorded manual verification of frontend behavior.
 
----
+### Explicitly out of scope
 
-## 2. Existing page inventory
+Until the user changes the scope, do **not** implement database schemas, server APIs, payment execution, authentication services, authorization infrastructure, accounting integrations, or other backend infrastructure. Prepare the frontend to connect to those services later without pretending they already exist.
 
-Audit and complete the existing pages; do not create duplicate pages merely to satisfy this plan.
+### Product integrity rules
 
-- Overview
-- Budgets
-- Expenses
-- Approvals
-- Notifications
-- AI Personal Assistant
-- Reports & Analytics
-- Financial Insights
-- Departments
-- Team & Access
-- Project Budgets
-- Vendor Management
-- Settings
-
-For every page, record its route, purpose, components, user actions, navigation destinations, data requirements, loading/empty/error states, and completion evidence.
+1. No dead buttons, decorative controls that look actionable, broken links, or simulated success.
+2. Never present invented figures, records, approvals, transactions, or company activity as real data.
+3. Every interactive element must perform a real frontend action, navigate to a valid destination, or be clearly disabled with an explanation.
+4. Connect related screens into complete journeys wherever users reasonably expect continuity.
+5. Every applicable route and workflow must handle loading, empty, error, not-found, and recovery states.
+6. Support mobile, tablet, laptop, and desktop—not desktop-only layouts.
+7. Preserve the established charcoal/near-black visual identity and use green only as a restrained semantic accent.
+8. Preserve working product behavior; avoid unrelated redesigns and risky all-at-once rewrites.
+9. Work on `feat/organization-switcher`. Never merge into `main` without explicit user approval.
+10. Report implementation, tests, deployment, and visual verification separately. Never claim evidence that has not been obtained.
 
 ---
 
-## 3. Functional component completion
+## 2. Existing application inventory
 
-Every component that looks interactive must perform its advertised action.
+Audit and complete these 13 existing product areas. Do not create duplicate page shells to satisfy the checklist.
 
-For each page, inspect:
+1. Overview
+2. Budgets
+3. Expenses
+4. Approvals
+5. Notifications
+6. AI Personal Assistant
+7. Reports & Analytics
+8. Financial Insights
+9. Departments
+10. Team & Access
+11. Project Budgets
+12. Vendor Management
+13. Settings
 
-- Header actions, tabs, breadcrumbs, filters, search, sort, pagination, tables, cards, charts, menus, dialogs, drawers, forms, dropdowns, toggles, tooltips, and contextual actions.
-- Create, view, edit, cancel, submit, retry, export, approve, reject, archive, and delete interactions where those actions are part of the product workflow.
-- Disabled, pending, validation, success, failure, and permission-denied states.
-- Keyboard interaction, focus visibility, escape-to-close, and accessible labels.
-- Duplicate submissions and repeated clicks.
+For each area, maintain an inventory containing:
 
-A control must either execute a real frontend action, navigate to a real destination, or be visibly disabled with a clear explanation. Remove or relabel controls that are not implemented. Never show a success toast unless the relevant operation actually succeeds at the frontend integration boundary.
+- Route, page purpose, and expected user roles/context.
+- Existing components and visible controls.
+- User actions and expected state transitions.
+- Related routes and navigation destinations.
+- Required domain data and future integration contract.
+- Loading, empty, error, validation, pending, permission, and not-found states.
+- Responsive and accessibility requirements.
+- Tests, manual checks, known defects, and evidence supporting its status.
 
-### Component acceptance rule
-
-A component is complete only when its action, state transitions, validation, failure behavior, accessibility, responsive behavior, and destination (if any) have been tested.
+The inventory must describe actual product capabilities, not simply repeat page names or UI labels.
 
 ---
 
-## 4. Navigation and cross-page workflows
+## 3. Functional completeness of components
 
-Create and maintain a route and interaction map for all 13 pages.
+Audit every visible interactive element, including:
 
-- Every clickable card, row, chart segment, notification, breadcrumb, action menu item, and related-record reference must navigate to the correct destination when its design implies navigation.
-- Pass the relevant record identifier and supported filter/context through route parameters or query parameters; do not rely on fragile hidden component state.
-- Browser Back and Forward must work.
-- Directly opening or refreshing a nested route must work.
-- Preserve useful list context when returning from a detail view (search, filters, page, and selected tab where appropriate).
-- Provide clear breadcrumbs or back actions for deep workflows.
-- Prevent accidental navigation from nested buttons or interactive table rows.
-- Unknown routes must render a designed 404 page with a working route back to Overview or another safe destination.
-- Avoid redirect loops and broken return destinations.
+- Header and sidebar actions, workspace/account menus, tabs, breadcrumbs, and navigation.
+- Search, filters, sorting, pagination, tables, cards, charts, and clickable data points.
+- Context menus, dialogs, drawers, dropdowns, tooltips, toggles, and command areas.
+- Forms, validation messages, file/receipt controls, and destructive-action confirmations.
+- Create, view, edit, cancel, submit, retry, export, approve, reject, archive, and delete actions wherever those actions belong to the workflow.
 
-### Required cross-page journeys
+For each control, define its intended action and resulting state. Check:
 
-At minimum, verify these connected journeys:
+- Idle, hover, focus, active, selected, and disabled appearance.
+- Pending state and protection against repeated or duplicate submissions.
+- Input validation and actionable inline errors.
+- Success and failure behavior.
+- Permission-denied behavior and safe handling of unavailable integrations.
+- Keyboard operation, visible focus, Escape behavior, and accessible naming.
+- Responsive/touch behavior and correct navigation destination.
+
+A control is not complete merely because it responds to a click. It is complete only when its intended behavior, state transitions, validation, failure path, accessibility, responsive behavior, and resulting destination have been verified.
+
+Do not display a success toast unless the corresponding frontend operation or connected integration has actually succeeded. If an operation cannot be performed in the frontend-only phase, explain that limitation and disable or accurately relabel the control.
+
+---
+
+## 4. Routes, navigation, and connected workflows
+
+Maintain one route and interaction map covering all 13 product areas and any required detail routes.
+
+### Navigation requirements
+
+- Cards, rows, chart segments, notifications, breadcrumbs, contextual actions, and related-record links must lead to the destination their design implies.
+- Preserve record identifiers and supported organization/filter context in route parameters or query parameters; do not depend on fragile hidden component state.
+- Browser Back and Forward must behave correctly.
+- Direct access to and refresh of nested routes must work.
+- Return navigation should preserve useful list context such as search, filters, page, and selected tab where appropriate.
+- Deep workflows must provide a clear breadcrumb or back action.
+- Nested buttons must not accidentally trigger a parent row/card navigation.
+- Unknown routes must show a designed 404 with a safe route back to Overview or another valid destination.
+- Prevent broken destinations, redirect loops, and invalid return URLs.
+
+Do not link to routes that do not exist. If a workflow requires a detail route, implement and document it as part of the owning workflow.
+
+### Required end-to-end frontend journeys
 
 1. Overview → budget → department/project context → related expenses → return to budget.
-2. Expense → approval detail → decision result → expense/approval list.
+2. Expense → approval detail → decision/result state → expense or approval list.
 3. Department → department budget → related projects and expenses.
-4. Vendor → related spend/contract context → return to vendor directory.
-5. Notification → referenced record or workflow → return to notification inbox.
-6. Report/insight → relevant filtered source records.
-7. Team member → role/access context → return to team directory.
-8. Settings → save/cancel → return without losing the user's place.
+4. Vendor → related spend/contract context → vendor directory.
+5. Notification → referenced record/workflow → notification inbox.
+6. Report or insight → relevant filtered source records.
+7. Team member → role/access context → team directory.
+8. Settings → save or cancel → return without losing the user's place.
 
-Do not create a destination route that does not exist. If a workflow needs a new detail route, document and implement it as part of the owning page's completion.
-
----
-
-## 5. Backend-ready frontend contracts (no backend implementation)
-
-All data-consuming UI must use a clearly defined data-access boundary rather than embedding records directly in page components.
-
-For each domain, document:
-
-- TypeScript request and response types.
-- Endpoint method and path.
-- Query parameters, filters, sort fields, pagination and search semantics.
-- Required identifiers and organization/workspace context.
-- Success response shape and error response shape.
-- Loading, empty, partial, unauthorized, forbidden, not-found, conflict, validation, rate-limit, and server-error behavior.
-- Mutation payload, response, idempotency expectations, and cache invalidation rules.
-- Which page/component consumes the contract.
-
-### Initial API contract domains
-
-- Organization and workspace setup
-- User profile and membership
-- Departments
-- Budgets and budget allocations
-- Expenses and receipts metadata
-- Approval queues and approval decisions
-- Projects and project budgets
-- Vendors and vendor records
-- Notifications
-- Reports and analytics
-- Financial insights
-- AI assistant conversations and authorized context
-- User preferences and settings
-
-Use a typed API client/service layer and domain-specific hooks. UI components must not construct endpoint URLs ad hoc or call network primitives independently.
-
-**No fake live data:** until a real backend is connected, use explicit development fixtures only when a developer intentionally enables them. Clearly label fixture mode. Production mode must never silently fall back to fixtures. When data is unavailable, render an honest empty, loading, or connection/error state.
+Verify these journeys using real routes and real frontend state. A visual link without a working destination does not satisfy the requirement.
 
 ---
 
-## 6. Loading, empty, error, and recovery experience
+## 5. Typed data layer and future backend contracts
 
-Implement a consistent state model across the product.
+All data-consuming UI must use a documented, typed data-access boundary. Do not embed domain records throughout page components or let components construct endpoint URLs independently.
 
-- Initial route loading and page-level skeletons.
-- Component-level loading for independent widgets.
-- Button-level pending state for mutations.
-- Empty states with a clear next action (for example, create a budget or connect a project).
-- Error states with safe, understandable messages and retry where retry is valid.
-- Not-found states for missing/deleted records.
-- Offline/connection-loss feedback where detectable.
-- Permission-denied states that do not expose protected information.
-- Suspense/loading boundaries and route-level error boundaries where appropriate.
-- Avoid layout shifts and prevent stale content from being mistaken for current data.
-- Do not show an infinite spinner when a request fails or has no data.
+For every domain, define:
 
-Use consistent skeletons and loading indicators that match the dark visual system. Preserve user-entered form data when safe to do so after recoverable failures.
+- TypeScript request, response, entity, and identifier types.
+- Proposed HTTP method and endpoint path.
+- Organization/workspace context and required identifiers.
+- Search, filter, sort, pagination, and query semantics.
+- Success, partial-data, and error response shapes.
+- Loading, empty, unauthorized, forbidden, not-found, conflict, validation, rate-limit, offline, and server-error behavior.
+- Mutation payloads, pending/result states, idempotency expectations, and cache invalidation.
+- Consuming pages, components, and domain hooks.
 
----
+### Contract domains
 
-## 7. Responsive product experience
+- Organization and workspace setup.
+- User profile, membership, and presentation-level roles.
+- Departments.
+- Budgets, allocations, and reallocation proposals.
+- Expenses and receipt metadata.
+- Approval queues and approval decisions.
+- Projects and project budgets.
+- Vendors and vendor records.
+- Notifications.
+- Reports and analytics.
+- Financial insights.
+- AI assistant conversations and authorized context.
+- User preferences and settings.
 
-Every route and interaction must be fully responsive, not merely scaled down.
+Use a typed API client/service layer and domain-specific hooks. Keep transport concerns, domain transformations, and UI composition separate. Components must not call network primitives independently or invent endpoint paths.
 
-Test at minimum:
+### Data truth and fixture policy
 
-- Small mobile: 320–375 px
-- Standard mobile: 390–430 px
-- Tablet: 768–1024 px
-- Laptop: 1280–1440 px
-- Large desktop: 1600 px and above
-
-Requirements:
-
-- No horizontal page overflow.
-- Tables adapt through prioritised columns, responsive rows/cards, or controlled horizontal scrolling within the table region.
-- Sidebar and navigation work on touch devices.
-- Dialogs and drawers fit the viewport and remain usable with the mobile keyboard open.
-- Forms, charts, filters, tooltips, menus, and date controls remain usable on touch.
-- Tap targets are appropriately sized.
-- Text remains readable without clipping or overlapping.
-- Charts resize and expose useful summaries/legends on narrow screens.
-- Respect reduced-motion preferences.
-
-Do not treat a desktop screenshot as evidence of mobile completion.
+- Development fixtures may be used only when a developer explicitly enables fixture mode.
+- Fixture mode must be unmistakably labelled and must never silently become production data.
+- Production must not fall back to fixtures when a service is unavailable.
+- Without a connected backend, show honest empty, unavailable, or connection/error states.
+- Do not imply that data has been saved, submitted, approved, paid, audited, or persisted unless the responsible service confirms it.
 
 ---
 
-## 8. Visual system and interaction states
+## 6. Shared loading, empty, error, and recovery behavior
 
-### Theme direction
+Establish consistent state patterns across routes and components.
 
-- Use a ChatGPT-like charcoal/near-black neutral foundation.
-- Avoid green-tinted page backgrounds, green gradients, and large green panels.
-- Reserve the established green accent for primary actions, small indicators, selected states, links, concise emphasis, and meaningful success/status messaging.
-- Keep surfaces, borders, dividers, and hover states neutral and dark.
-- Hover, focus, active, selected, disabled, and pressed states must remain within the dark theme; no unexpected white hover panels or white command areas.
-- Maintain consistent typography, spacing, radii, elevation, and icon sizing.
-- Ensure contrast and visible focus states.
+- Route/page-level loading and skeleton states.
+- Independent widget-level loading states.
+- Button-level pending states for actions.
+- Empty states that explain the situation and offer an appropriate next step.
+- Understandable error messages with retry only when retry is valid.
+- Not-found states for missing or deleted records.
+- Offline/connection-loss feedback when detectable.
+- Permission-denied and expired-session states without exposing protected data.
+- Appropriate Suspense/loading boundaries and route-level error boundaries.
+- Prevention of layout shifts and stale data being mistaken for current data.
+- No infinite spinner after a request has failed or returned no data.
+- Safe preservation of user-entered form values after recoverable failures.
 
-### Notifications and transaction feedback
-
-Use consistent toast/pop-up feedback when an action completes, fails, or needs attention. Examples include expense submitted, approval recorded, budget saved, vendor created, and settings updated. Toasts must reflect actual operation outcomes, avoid duplicate messages, be accessible to assistive technology, and not replace important inline validation.
+Loading indicators and skeletons must fit the dark design system. State handling must be consistent without hiding the actual cause of an unavailable operation.
 
 ---
 
-## 9. Account creation, onboarding, and first-use setup
+## 7. Responsive behavior
 
-Design the complete frontend journey:
+Every route and workflow must be tested at these minimum viewport widths:
 
-1. Account creation/sign-in entry.
+| Device class | Width |
+| --- | ---: |
+| Small mobile | 320–375 px |
+| Standard mobile | 390–430 px |
+| Tablet | 768–1024 px |
+| Laptop | 1280–1440 px |
+| Large desktop | 1600 px and above |
+
+Acceptance requirements:
+
+- No unintended horizontal page overflow.
+- Tables use prioritised columns, responsive row/card layouts, or controlled scrolling inside the table region.
+- Sidebar and navigation work with touch and narrow viewports.
+- Dialogs and drawers fit the viewport and remain usable when the mobile keyboard is open.
+- Forms, charts, filters, menus, tooltips, and date controls remain usable on touch.
+- Tap targets are practical; text does not clip, overlap, or become unreadable.
+- Charts resize and provide meaningful summaries/legends on narrow screens.
+- Reduced-motion preferences are respected.
+
+A desktop screenshot is not evidence of responsive completion. Record checks at the required viewport classes.
+
+---
+
+## 8. Visual system and feedback
+
+### Visual direction
+
+- Use the established charcoal/near-black neutral foundation.
+- Keep surfaces, borders, dividers, hover states, and command areas dark and neutral.
+- Do not introduce green-tinted page backgrounds, green gradients, or large green panels.
+- Reserve green for primary actions, concise emphasis, selected states, links, small indicators, and meaningful semantic status.
+- Avoid unexpected white hover panels or white command areas in dark mode.
+- Keep typography, spacing, radii, elevation, and icon sizing consistent.
+- Maintain readable contrast and visible keyboard focus.
+
+### Toasts and operation feedback
+
+Use consistent, accessible toast/pop-up feedback for completed operations, failures, and important attention states. Toasts must:
+
+- Reflect the actual result, not an assumed result.
+- Avoid duplicate messages from repeated events or submissions.
+- Be announced accessibly.
+- Complement—not replace—inline validation and persistent workflow state.
+
+Examples include budget saved, expense submitted, approval recorded, vendor created, or settings updated, but only when the relevant operation has genuinely succeeded.
+
+---
+
+## 9. Account entry and first-use onboarding
+
+Design and complete the frontend journey for:
+
+1. Account creation/sign-in entry screens.
 2. Initial profile and organization setup.
-3. Workspace/company details.
-4. First organization/project setup.
-5. Optional SDK connection/setup flow.
-6. Setup progress/loading experience.
-7. Successful setup confirmation.
-8. First useful landing page.
+3. Company/workspace details.
+4. First organization or project setup.
+5. Optional SDK connection/configuration.
+6. Setup progress and pending states.
+7. Confirmation and recovery.
+8. The first useful landing page.
 
-The first-use experience must be smooth, explain what is happening, show meaningful progress where available, and handle refresh, cancellation, failure, and resume states.
+The journey must explain what is happening and support refresh, cancellation, failure, and resuming incomplete setup.
 
-Do not imply that an account, organization, or project has been created until the connected service confirms it. For this frontend-only phase, build the screens, validation, route flow, and typed integration contracts; do not implement an authentication backend.
-
----
-
-## 10. First project / SDK setup state
-
-When a newly onboarded user has no project:
-
-- Show a purposeful empty state, not a broken dashboard or fabricated project.
-- Offer two clear paths: create a project manually, or connect/configure the SDK.
-- Explain what the SDK connection enables and what permissions/configuration it requires.
-- Provide setup instructions, copyable configuration values only when safe, connection progress, validation feedback, success, and recovery states.
-- Support returning users who have started but not completed setup.
-- Do not display a completed project until the integration confirms it.
-- Do not expose secret keys or credentials in browser-visible UI, logs, URLs, or analytics.
-
-This is a priority first-run workflow and must be designed before polishing secondary dashboard details.
+This phase includes screens, client-side validation, route flow, and typed integration contracts only. Do not implement an authentication backend. Do not claim that an account, organization, membership, or project exists until a connected service confirms it.
 
 ---
 
-## 11. Identity, request deduplication, and token efficiency
+## 10. First-project and SDK setup experience
 
-The frontend must be prepared to avoid unnecessary repeated work without inventing identity or weakening authorization.
+When a new user has no project, show a purposeful first-run state—not a broken dashboard or invented project.
 
-- Use the authenticated account/user identifier returned by the future identity provider; never treat a client-generated ID as proof of identity.
-- Keep organization/workspace context explicit in the client data layer.
+Provide two clear paths:
+
+- Create a project manually.
+- Connect/configure the SDK.
+
+Explain what SDK setup enables and what configuration or permissions it requires. Provide safe instructions, validation, progress, success, and recovery states. Support users who return to an incomplete setup.
+
+Only display a project as created or connected after the integration confirms the result. Never expose secret keys, private credentials, or privileged tokens in browser-visible UI, logs, URLs, or analytics.
+
+Treat this first-run journey as a core product workflow, not a decorative onboarding screen.
+
+---
+
+## 11. Identity, request efficiency, and cache behavior
+
+Prepare the frontend to avoid unnecessary repeated work without inventing identity or weakening authorization.
+
+- Use the authenticated user/account identifier returned by the future identity provider; a client-generated identifier is never proof of identity.
+- Keep active organization/workspace context explicit in the data layer.
 - Deduplicate identical in-flight read requests.
-- Cache safe read responses with explicit freshness and invalidation rules.
-- Reuse previously fetched data across navigation where it remains valid.
-- Avoid refetching the same data on every component render or route revisit.
-- Debounce search and filter inputs where appropriate.
-- Use pagination or incremental loading for large lists.
-- Use stable query keys that include relevant organization, user, filter, and record context.
-- Mutations must not be incorrectly deduplicated; use idempotency keys for operations where the future API contract supports them.
-- Clear or isolate cached user/organization data on sign-out or workspace switch.
-- Never cache sensitive financial responses in unsafe persistent browser storage.
+- Cache only safe read responses, with documented freshness and invalidation rules.
+- Reuse valid fetched data across navigation where appropriate.
+- Avoid refetching identical data on every render or route revisit.
+- Debounce search/filter input when appropriate.
+- Paginate or incrementally load large collections.
+- Include user, organization, record, filter, and sort context in stable query keys.
+- Do not incorrectly deduplicate mutations; use idempotency keys when supported by the future API.
+- Clear or isolate cached data on sign-out and organization/workspace changes.
+- Do not persist sensitive financial responses in unsafe browser storage.
 
-The backend remains responsible for authorization and authoritative identity.
+The future backend remains responsible for authoritative identity and authorization.
 
 ---
 
-## 12. Frontend security and fintech data handling
+## 12. Frontend security and financial-data privacy
 
-Treat all financial and organization data as sensitive.
+Treat organization and financial information as sensitive.
 
-- Do not place secrets, private API keys, service credentials, or privileged tokens in client bundles.
-- Do not trust client-side role checks as authorization; they are presentation guards only.
-- Do not put sensitive data in query strings, browser logs, analytics payloads, or error messages.
-- Avoid unsafe HTML rendering and validate/sanitize user-controlled display content.
+- Never bundle secrets, private API keys, service credentials, or privileged tokens in client code.
+- Treat client-side role/permission checks as presentation guards only; they are not authorization.
+- Keep sensitive data out of query strings, browser logs, analytics events, and error messages.
+- Avoid unsafe HTML rendering; validate and safely display user-controlled content.
 - Use safe form handling and clear validation.
 - Prevent accidental double submission and unsafe destructive actions.
 - Mask or minimise sensitive values where appropriate.
-- Clear sensitive in-memory state when the user signs out or switches organization.
-- Ensure cached data is scoped and invalidated correctly.
-- Avoid leaking one organization's records into another organization's view.
-- Make session-expired and permission-denied states clear without exposing protected records.
-- Keep dependency and frontend security checks in the engineering checklist.
+- Clear sensitive in-memory state on sign-out and organization/workspace switch.
+- Scope and invalidate cached data correctly to prevent cross-organization leakage.
+- Make expired-session and permission-denied states clear without revealing protected records.
+- Include dependency and frontend security checks in the engineering verification record.
 
-Security-sensitive operations must be enforced by the future backend; the frontend must never claim that client-side checks alone secure financial data.
+The future backend must enforce security-sensitive operations. The frontend must never claim that client-side checks secure financial data.
 
 ---
 
-## 13. API transport, live updates, and future scalability readiness
+## 13. API transport and future live-update readiness
 
-Prepare a clean frontend integration layer for future HTTP and real-time communication without implementing backend infrastructure now.
+Prepare integration boundaries for future HTTP and real-time services without building backend infrastructure.
 
-- Centralise API transport, base URL configuration, headers, timeout, cancellation, and error normalisation.
-- Support request cancellation when a page/component unmounts or a query becomes obsolete.
-- Define typed interfaces for future WebSocket/SSE events and connection lifecycle.
-- Plan reconnect behavior with bounded exponential backoff and jitter.
-- Show connection state when live updates are essential to the screen.
+- Centralise API base configuration, headers, timeout behavior, cancellation, and error normalisation.
+- Cancel obsolete requests when a component unmounts or query context changes.
+- Define typed contracts for future WebSocket/SSE events and connection lifecycle.
+- Document bounded exponential reconnect with jitter.
+- Show live connection status where freshness is essential.
 - Handle duplicate, delayed, and out-of-order events safely.
-- Define client-side handling for server rate-limit responses, including Retry-After where provided.
-- Apply backoff and prevent aggressive retry loops.
-- Use pagination/virtualisation for large data sets.
-- Keep real-time event subscriptions scoped to the active organization and user.
-- Ensure the UI remains usable when live updates disconnects and can recover.
+- Respect server rate-limit responses and `Retry-After` when supplied.
+- Prevent aggressive retry loops.
+- Use pagination or virtualisation for large data sets.
+- Scope event subscriptions to the active user and organization.
+- Keep the interface usable during disconnects and recover gracefully.
 
-No socket server, queue infrastructure, or backend rate limiter is to be built in this frontend phase. Document the event and transport contracts so those services can be connected later.
+Do not build a socket server, queue, or backend rate limiter in this phase. Document the contracts and frontend behavior needed to connect those services later.
 
 ---
 
 ## 14. SEO, GEO, AEO, and analytics
 
-Implement discoverability and measurement appropriate to a secure B2B fintech application.
+Apply discoverability and measurement only where appropriate for a secure B2B fintech product.
 
-### SEO
+### Search and social metadata
 
-- Unique page titles and descriptions for public/indexable pages.
-- Correct canonical URLs where applicable.
-- Open Graph and social sharing metadata.
-- Favicon and product identity consistency.
-- Sitemap and robots policy for public pages.
-- Structured data only where accurate and appropriate.
-- Authenticated financial workspaces must not be indexed.
+- Give public/indexable pages accurate titles and descriptions.
+- Set canonical URLs where appropriate.
+- Configure Open Graph/social sharing metadata, favicon, and product identity.
+- Maintain sitemap and robots policies for public content.
+- Add structured data only when it accurately describes real content.
+- Keep authenticated financial workspace routes out of search indexing.
 
-### GEO and AEO
+### GEO and answer-engine readiness
 
-- Use clear, accurate product and company descriptions on public-facing pages.
-- Structure public content with semantic headings and concise answerable explanations.
-- Add relevant structured metadata only when it reflects real content.
-- Keep product naming and descriptions consistent across public pages.
-- Do not expose private workspace data to crawlers or answer engines.
+- Use clear and consistent product/company descriptions on public pages.
+- Structure public information with semantic headings and concise, answerable explanations.
+- Keep naming and product descriptions consistent.
+- Never expose private workspace data to crawlers or answer engines.
 
 ### Analytics
 
-- Add a provider-agnostic analytics interface and documented event taxonomy.
-- Track meaningful product events such as onboarding step completion, navigation, form validation failure, workflow start/completion, and feature usage.
-- Use consent and privacy controls appropriate to the deployment.
-- Never send financial amounts, account identifiers, personal records, receipt contents, credentials, or sensitive free-text fields to analytics.
+- Define a provider-agnostic analytics interface and event taxonomy.
+- Track appropriate product events such as onboarding progress, navigation, validation failures, workflow starts/completions, and feature usage.
+- Apply consent and privacy controls appropriate to the deployment.
+- Never send financial amounts, account identifiers, personal records, receipt contents, credentials, or sensitive free text to analytics.
 - Keep analytics disabled or safely no-op until configured.
-- Do not fabricate traffic, conversion, or usage metrics. Display analytics only when real measured data is available.
+- Never fabricate traffic, conversion, or usage metrics; show analytics only when measured data is available.
 
 ---
 
-## 15. Header, favicon, and page identity
+## 15. Product identity and page titles
 
-- Show the Wolverine AI favicon and product identity consistently in the dashboard shell.
-- Use a dynamic document title on each route.
-- The title format should identify both the product and the active destination, for example: `Wolverine AI | AI Assistant`, `Wolverine AI | Budgets`, or `Wolverine AI | Vendor Management`.
-- Keep the product mark/name consistent in the shell while allowing page-specific titles.
-- Ensure title and metadata update correctly on client-side navigation and direct page loads.
+- Use the Wolverine AI product identity and favicon consistently in the application shell.
+- Set a meaningful document title for every route, for example `Wolverine AI | Budgets`, `Wolverine AI | AI Assistant`, or `Wolverine AI | Vendor Management`.
+- Keep the product name/mark consistent while updating the destination-specific title.
+- Ensure titles and applicable metadata work on direct page loads and client-side navigation.
 
 ---
 
 ## 16. Accessibility and usability
 
-- Use semantic landmarks, headings, buttons, links, labels, and form controls.
-- Ensure keyboard-only navigation across sidebar, menus, dialogs, tables, and forms.
+- Use semantic landmarks, heading hierarchy, links, buttons, labels, and form controls.
+- Support keyboard-only navigation across the sidebar, menus, dialogs, tables, and forms.
 - Provide visible focus indicators in the dark theme.
-- Manage focus when opening/closing dialogs and drawers.
-- Announce asynchronous status and toast feedback accessibly.
-- Provide meaningful alternative text for informative images and labels for icon-only controls.
-- Do not communicate status through color alone.
-- Respect reduced-motion preferences and browser zoom.
-- Validate forms with actionable inline messages.
+- Manage focus correctly when dialogs and drawers open or close.
+- Announce asynchronous status and toast feedback to assistive technology.
+- Provide meaningful alternative text and accessible names for icon-only controls.
+- Never communicate status through color alone.
+- Respect reduced motion and browser zoom.
+- Provide actionable inline validation and associate messages with their fields.
+
+Accessibility must be checked as part of each page/workflow—not postponed until final polish.
 
 ---
 
-## 17. Frontend architecture and code quality
+## 17. Frontend architecture and maintainability
 
-- Keep page components focused on composition, not transport or data transformation.
+Keep the implementation understandable and incrementally extensible.
+
+- Page components should compose UI, not own transport logic or unrelated data transformations.
 - Use reusable domain components with clear ownership and typed props.
 - Separate route configuration, domain types, API contracts, data hooks, UI components, and shared state.
-- Avoid giant page files and duplicated state logic; refactor incrementally without redesigning working screens unnecessarily.
+- Refactor oversized files and duplicated state logic incrementally.
 - Use stable keys and predictable state transitions.
-- Avoid unnecessary rerenders and expensive recalculation.
+- Avoid unnecessary re-renders and expensive recalculation.
 - Use lazy loading/code splitting for heavy routes or visualisations when beneficial.
-- Define clear boundaries for charts, tables, forms, modals, notifications, and data states.
-- Keep dependency choices deliberate and compatible with the current application stack.
+- Define clear boundaries for charts, tables, forms, dialogs, notifications, and data states.
+- Keep dependencies deliberate and compatible with the existing stack.
 - Do not introduce a new state-management or data-fetching library without a concrete need and migration plan.
 
----
-
-## 18. Page-by-page completion matrix
-
-Create a tracked matrix for all 13 existing pages. For each page, mark each item as **Not started**, **In progress**, **Blocked**, or **Verified**:
-
-- Page shell and responsive layout
-- Data contract and typed domain model
-- Loading, empty, error, and retry states
-- Search, filters, sorting, and pagination
-- Every visible action works
-- Form validation and pending states
-- Create/view/edit/detail workflows as applicable
-- Cross-page navigation and return behavior
-- Toast and transaction feedback
-- Keyboard/accessibility checks
-- Mobile/tablet/desktop checks
-- No fabricated production data
-- Automated tests and manual verification evidence
-
-A page is not complete because it renders. It is complete only when the applicable checklist is verified.
+Preserve working screens while improving architecture; do not use maintainability work as a reason for an unrelated redesign.
 
 ---
 
-## 19. Recommended implementation sequence
+## 18. Page completion and evidence matrix
 
-Work incrementally and review each stage before moving to the next. Do not attempt a risky all-pages rewrite.
+Track each of the 13 pages against the following checks. Use only these statuses:
 
-### Phase 0 — Frontend audit and baseline
-- Inspect all 13 pages, shared components, route structure, styles, and existing dependencies.
-- Identify dead controls, fake data, missing states, navigation defects, duplicated code, and responsive problems.
-- Build the page/component/action/route inventory.
-- Record current build, lint, typecheck, and test results without assuming they pass.
+- **Not started**
+- **In progress**
+- **Blocked**
+- **Verified**
 
-### Phase 1 — Shared foundation
-- Establish route conventions, page titles, 404, loading boundaries, error boundaries, toast system, responsive shell, and design tokens.
-- Establish typed domain contracts and the provider-agnostic API client boundary.
-- Establish explicit fixture/development mode and production no-fake-data behavior.
+For each page, track:
+
+| Check | What must be demonstrated |
+| --- | --- |
+| Shell and responsive layout | Correct structure and behavior across required viewports |
+| Data contract | Typed domain model and documented integration boundary |
+| Data states | Loading, empty, error, retry, and not-found where applicable |
+| Collection controls | Search, filters, sorting, and pagination where applicable |
+| Visible actions | Every control works or is clearly disabled with an explanation |
+| Forms | Validation, pending, duplicate-submit protection, and recovery |
+| Workflows | Relevant create, view, edit, and detail journeys |
+| Navigation | Correct destinations, context preservation, and return behavior |
+| Feedback | Accurate toast and inline operation feedback |
+| Accessibility | Keyboard, focus, semantics, and assistive status |
+| Responsive checks | Mobile, tablet, laptop, and large desktop evidence |
+| Data integrity | No fabricated production data or false operation claims |
+| Verification | Automated tests and recorded manual checks |
+
+A page is not verified because it renders or looks complete. Mark an item **Verified** only when the relevant behavior has been tested and evidence recorded. Record blockers explicitly rather than treating missing evidence as success.
+
+---
+
+## 19. Implementation sequence
+
+Work in small, reviewable slices. Complete and verify shared dependencies before relying on them across pages. The audit may justify adjusting the order, but every change must remain traceable to this plan.
+
+### Phase 0 — Audit and baseline
+
+- Inspect all 13 pages, shared components, routes, styles, dependencies, and existing tests.
+- Identify dead controls, misleading/fake data, missing states, navigation defects, responsive issues, and duplicated implementation.
+- Build the page/component/action/route inventory and initial completion matrix.
+- Record actual build, lint, typecheck, and test results; do not assume they pass.
+- Record current deployment state separately from local and CI verification.
+
+### Phase 1 — Shared frontend foundation
+
+- Establish route conventions, dynamic titles, 404 behavior, loading/error boundaries, toast patterns, responsive shell, and design tokens.
+- Establish typed domain contracts, data-access services/hooks, and the provider-agnostic API transport boundary.
+- Establish explicit development fixture mode and production no-fake-data behavior.
 
 ### Phase 2 — First-use experience
-- Complete account-entry UI, organization onboarding, project empty state, manual project creation UI, SDK setup UI, progress, and recovery flows.
+
+- Complete account-entry UI, organization onboarding, first-project empty state, manual project setup, SDK setup, progress, validation, and recovery journeys.
 
 ### Phase 3 — Core finance workflows
-- Complete Budgets, Expenses, Approvals, Departments, and Project Budgets as connected frontend journeys.
+
+- Complete Budgets, Expenses, Approvals, Departments, and Project Budgets as connected workflows.
 
 ### Phase 4 — Organization and vendor workflows
-- Complete Team & Access, Vendor Management, and Settings, including navigation and state handling.
+
+- Complete Team & Access, Vendor Management, and Settings, including permissions presentation, navigation, and state handling.
 
 ### Phase 5 — Intelligence and visibility
-- Complete Overview, Notifications, Reports & Analytics, Financial Insights, and AI Assistant integration contracts and honest data states.
+
+- Complete Overview, Notifications, Reports & Analytics, Financial Insights, and AI Assistant frontend contracts, data states, and connected navigation.
 
 ### Phase 6 — Engineering hardening
-- Complete request deduplication/caching, error handling, cancellation, rate-limit UX, future real-time contracts, security review, accessibility, and performance work.
+
+- Verify request deduplication, caching/invalidation, cancellation, error handling, rate-limit UX, future live-update contracts, security/privacy, accessibility, and performance.
 
 ### Phase 7 — Discoverability and final QA
-- Complete public SEO/GEO/AEO metadata, privacy-safe analytics, route audit, responsive matrix, automated tests, manual journeys, and release checklist.
 
-The order may be adjusted after the audit if a shared dependency blocks a page, but work must remain traceable and reviewed one step at a time.
+- Complete applicable public SEO/GEO/AEO metadata and privacy-safe analytics.
+- Run the full route and workflow audit, responsive matrix, automated tests, manual journeys, and release checklist.
 
 ---
 
 ## 20. Definition of Done
 
-The frontend phase is complete only when:
+The frontend phase is complete only when all applicable conditions below are evidenced:
 
-- All 13 pages are implemented and verified, not just present.
-- Every visible interactive control has a working action or is clearly disabled with an explanation.
-- All required cross-page journeys work, including direct route access and browser Back/Forward.
-- No route has a broken loading, empty, error, 404, or recovery experience.
-- No fake financial data is presented as real.
-- Every data-consuming component has a documented typed backend contract.
+- All 13 existing product areas are implemented and verified—not merely present.
+- Every visible interactive control works or is clearly disabled with an explanation.
+- Required cross-page journeys, direct route access, refresh, and browser Back/Forward work.
+- Loading, empty, error, not-found, permission, and recovery states are correct wherever applicable.
+- No fabricated financial data or false operation-success claims appear in production behavior.
+- Every data-consuming area has a documented typed backend contract.
 - Onboarding and first-project/SDK setup are complete frontend journeys.
-- Mobile, tablet, laptop, and desktop layouts pass the responsive matrix.
-- Dark neutral visual design is consistent; green is restrained to intentional accent usage.
-- Frontend caching, deduplication, invalidation, cancellation, and future live-update boundaries are documented and tested where implemented.
-- Security and privacy checks are completed for client-side behavior.
-- SEO/GEO/AEO metadata and privacy-safe analytics are implemented where applicable.
+- Mobile, tablet, laptop, and large-desktop checks pass.
+- The dark neutral visual system is consistent and green remains a restrained accent.
+- Cache, deduplication, invalidation, cancellation, and future live-update boundaries are documented and tested where implemented.
+- Frontend security and privacy checks are complete.
+- Applicable SEO/GEO/AEO metadata and privacy-safe analytics are implemented.
 - Build, lint, typecheck, automated tests, and manual route/workflow checks have recorded results.
 - No unresolved critical or high-severity frontend defects remain.
-- Work is committed to the feature branch and reviewed before any merge.
+- Changes are committed to the feature branch and reviewed before any merge.
 
-**Important:** Passing this frontend plan does not mean the fintech product is production-ready. Real authentication, authorization, persistence, accounting integrations, audit enforcement, server-side security, and financial transaction processing require a separate backend and security phase.
+**Frontend completion is not production readiness for a financial platform.** Real authentication, server-side authorization, persistence, accounting integrations, audit enforcement, backend security, and financial transaction processing require a separate backend and security phase.
 
 ---
 
-## 21. Working rules for this project
+## 21. Project working agreement
 
-1. Frontend only until the user explicitly changes scope.
-2. Work one page or shared foundation at a time; report exactly what changed.
-3. Do not claim a component, route, test, deployment, or integration is complete without evidence.
-4. Do not replace real product workflows with decorative UI.
-5. Do not introduce fake records or fake financial metrics into production behavior.
-6. Preserve the existing working product and avoid unrelated rewrites.
-7. Commit changes to `feat/organization-switcher`.
-8. Never merge to `main` without explicit user approval.
+1. Frontend engineering and integration readiness only, until the user explicitly changes scope.
+2. Work on one page or shared foundation at a time.
+3. Report exactly what changed and what remains incomplete or blocked.
+4. Do not claim a feature, route, test, deployment, or integration is complete without evidence.
+5. Do not replace real workflows with decorative UI or fake success states.
+6. Do not present fixture records or fabricated metrics as live company data.
+7. Preserve existing working behavior and avoid unrelated rewrites.
+8. Commit project changes to `feat/organization-switcher`.
+9. Do not merge into `main` without explicit user approval.
+10. Treat this Markdown file as the single authoritative implementation and acceptance plan. Update the tracked completion matrix and evidence as work progresses; do not create duplicate planning documents.
