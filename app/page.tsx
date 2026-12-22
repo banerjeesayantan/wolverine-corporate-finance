@@ -7,7 +7,7 @@ import { getPageFromPath, getPathForPage } from "../lib/page-routes";
 import "./dashboard.css";
 import { OrganizationSwitcher, type OrganizationOption } from "../components/organization-switcher";
 import {
-  ArrowDownRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
+  ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard,
   Download, Ellipsis, FileText, Filter, LayoutDashboard, LogOut, Menu,
   PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
@@ -295,12 +295,12 @@ function TeamAccessPage() {
 
 
 const initialBudgets = [
- {id:"BUD-2026-01",name:"FY 2026 Operating Budget",owner:"Finance",period:"Jan – Dec 2026",allocated:2450000,spent:1684320,department:"All departments",status:"Active"},
- {id:"BUD-2026-02",name:"Engineering Platform & Infrastructure",owner:"Marcus Chen",period:"Jan – Dec 2026",allocated:820000,spent:639600,department:"Engineering",status:"Active"},
- {id:"BUD-2026-03",name:"Product Development",owner:"Olivia Rhye",period:"Jan – Dec 2026",allocated:540000,spent:345600,department:"Product",status:"Active"},
- {id:"BUD-2026-04",name:"Marketing & Demand Generation",owner:"Lana Steiner",period:"Jan – Dec 2026",allocated:420000,spent:218400,department:"Marketing",status:"Active"},
- {id:"BUD-2026-05",name:"Operations & Workplace",owner:"Demi Wilkinson",period:"Jan – Dec 2026",allocated:380000,spent:148200,department:"Operations",status:"Active"},
- {id:"BUD-2026-06",name:"Sales Enablement",owner:"Phoenix Baker",period:"Jan – Dec 2026",allocated:290000,spent:81200,department:"Sales & Growth",status:"Active"}
+ {id:"BUD-2026-01",name:"FY 2026 Operating Budget",owner:"Finance",period:"Jan – Dec 2026",allocated:2450000,spent:1684320,committed:0,department:"All departments",status:"Active"},
+ {id:"BUD-2026-02",name:"Engineering Platform & Infrastructure",owner:"Marcus Chen",period:"Jan – Dec 2026",allocated:820000,spent:639600,committed:42000,department:"Engineering",status:"Active"},
+ {id:"BUD-2026-03",name:"Product Development",owner:"Olivia Rhye",period:"Jan – Dec 2026",allocated:540000,spent:345600,committed:18000,department:"Product",status:"Active"},
+ {id:"BUD-2026-04",name:"Marketing & Demand Generation",owner:"Lana Steiner",period:"Jan – Dec 2026",allocated:420000,spent:218400,committed:12000,department:"Marketing",status:"Active"},
+ {id:"BUD-2026-05",name:"Operations & Workplace",owner:"Demi Wilkinson",period:"Jan – Dec 2026",allocated:380000,spent:148200,committed:9000,department:"Operations",status:"Active"},
+ {id:"BUD-2026-06",name:"Sales Enablement",owner:"Phoenix Baker",period:"Jan – Dec 2026",allocated:290000,spent:81200,committed:6000,department:"Sales & Growth",status:"Active"}
 ];
 function BudgetPlanningPage(){
  const [budgets,setBudgets]=useState(initialBudgets);
@@ -314,10 +314,30 @@ function BudgetPlanningPage(){
  const [amount,setAmount]=useState("");
  const [notice,setNotice]=useState("");
  const [selected,setSelected]=useState<string|null>(null);
+ const [showReallocation,setShowReallocation]=useState(false);
+ const [fromDepartment,setFromDepartment]=useState("Engineering");
+ const [toDepartment,setToDepartment]=useState("Product");
+ const [transferAmount,setTransferAmount]=useState("");
+ const [transferReason,setTransferReason]=useState("");
+ const [reallocationNotice,setReallocationNotice]=useState("");
+ const [reallocationDrafts,setReallocationDrafts]=useState<Array<{id:string;from:string;to:string;amount:number;reason:string;createdAt:string;status:"Draft · not submitted"}>>([]);
  const activeDepartmentBudgets=budgets.filter(b=>b.department!=="All departments"&&b.status==="Active");
  const totalAllocated=activeDepartmentBudgets.reduce((sum,b)=>sum+b.allocated,0);
  const totalSpent=activeDepartmentBudgets.reduce((sum,b)=>sum+b.spent,0);
- const remaining=totalAllocated-totalSpent;
+ const totalCommitted=activeDepartmentBudgets.reduce((sum,b)=>sum+(b.committed||0),0);
+ const remaining=totalAllocated-totalSpent-totalCommitted;
+ const sourceBudget=activeDepartmentBudgets.find(b=>b.department===fromDepartment);
+ const sourceAvailable=sourceBudget?sourceBudget.allocated-sourceBudget.spent-(sourceBudget.committed||0):0;
+ const createReallocationDraft=(event:React.FormEvent<HTMLFormElement>)=>{
+  event.preventDefault();const value=Number(transferAmount);
+  if(fromDepartment===toDepartment){setReallocationNotice("Choose two different departments for a reallocation.");return;}
+  if(!Number.isSafeInteger(value)||value<=0){setReallocationNotice("Enter a positive whole-dollar transfer amount.");return;}
+  if(value>sourceAvailable){setReallocationNotice("The transfer exceeds the source department’s uncommitted balance of "+formatMoney(sourceAvailable)+".");return;}
+  if(!transferReason.trim()){setReallocationNotice("Add a business reason before saving this proposal.");return;}
+  setReallocationDrafts(current=>[{id:"RAL-"+Date.now(),from:fromDepartment,to:toDepartment,amount:value,reason:transferReason.trim(),createdAt:new Date().toLocaleString("en-US"),status:"Draft · not submitted"},...current]);
+  setTransferAmount("");setTransferReason("");setShowReallocation(false);
+  setReallocationNotice("Reallocation proposal saved in this browser preview. No funds were moved and no approver was notified.");
+ };
  const draftCount=budgets.filter(b=>b.department!=="All departments"&&b.status==="Draft").length;
  const visible=budgets.filter(b=>(b.name+" "+b.department+" "+b.owner+" "+b.id).toLowerCase().includes(query.trim().toLowerCase())&&(departmentFilter==="All departments"||b.department===departmentFilter)&&(statusFilter==="All statuses"||b.status===statusFilter));
  const createBudget=(event:React.FormEvent<HTMLFormElement>)=>{
@@ -326,24 +346,24 @@ function BudgetPlanningPage(){
   if(!name.trim()||!owner.trim()||!Number.isSafeInteger(value)||value<=0){setNotice("Enter a budget name, owner, and a positive whole-dollar allocation.");return;}
   const duplicate=budgets.some(b=>b.department===department&&b.name.trim().toLowerCase()===name.trim().toLowerCase());
   if(duplicate){setNotice("A budget with this name already exists for the selected department.");return;}
-  setBudgets(current=>[{id:"BUD-"+Date.now(),name:name.trim(),owner:owner.trim(),period:"Jan – Dec 2027",allocated:value,spent:0,department,status:"Draft"},...current]);
+  setBudgets(current=>[{id:"BUD-"+Date.now(),name:name.trim(),owner:owner.trim(),period:"Jan – Dec 2027",allocated:value,spent:0,committed:0,department,status:"Draft"},...current]);
   setName("");setOwner("");setAmount("");setShowCreate(false);
   setStatusFilter("Draft");setDepartmentFilter("All departments");setQuery("");
   setNotice("Draft added to this browser preview only. It is not approved, submitted, or saved to a server.");
  };
  const exportBudgets=()=>{
-  const headers=["Budget ID","Budget name","Period","Department","Owner","Allocated USD","Spent USD","Remaining USD","Status"];
-  const rows=visible.map(b=>[b.id,b.name,b.period,b.department,b.owner,b.allocated,b.spent,b.allocated-b.spent,b.status]);
+  const headers=["Budget ID","Budget name","Period","Department","Owner","Allocated USD","Actual USD","Committed USD","Uncommitted USD","Status"];
+  const rows=visible.map(b=>[b.id,b.name,b.period,b.department,b.owner,b.allocated,b.spent,b.committed||0,b.allocated-b.spent-(b.committed||0),b.status]);
   const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8;"}));
   const anchor=document.createElement("a");anchor.href=url;anchor.download="wolverine-illustrative-budgets.csv";anchor.click();URL.revokeObjectURL(url);
  };
  useEffect(()=>{
-  if(!showCreate&&selected===null)return;
-  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){setShowCreate(false);setSelected(null);}};
+  if(!showCreate&&!showReallocation&&selected===null)return;
+  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){setShowCreate(false);setShowReallocation(false);setSelected(null);}};
   window.addEventListener("keydown",onKeyDown);
   return()=>window.removeEventListener("keydown",onKeyDown);
- },[showCreate,selected]);
+ },[showCreate,showReallocation,selected]);
  const chosen=budgets.find(b=>b.id===selected);
  return <div className="module-page budget-planning-page">
   <div className="page-heading"><div><p className="eyebrow">FINANCIAL PLANNING</p><h1>Budgets</h1><p className="page-subtitle">Manage department allocations, review available funds, and track draft plans.</p></div><div className="heading-actions"><button className="button button-secondary" type="button" onClick={exportBudgets}><Download size={15}/>Export CSV</button><button className="button button-primary" type="button" onClick={()=>{setNotice("");setShowCreate(true);}}><Plus size={16}/>Create budget</button></div></div>
@@ -351,18 +371,26 @@ function BudgetPlanningPage(){
   <section className="module-metrics budget-metrics" aria-label="Budget summary">
    <div className="module-stat"><span>Approved allocation</span><strong>{formatMoney(totalAllocated)}</strong><small>Active department budgets</small></div>
    <div className="module-stat"><span>Spent to date</span><strong>{formatMoney(totalSpent)}</strong><small>{totalAllocated?((totalSpent/totalAllocated)*100).toFixed(1):"0.0"}% of approved allocation</small></div>
-   <div className="module-stat"><span>Available balance</span><strong>{formatMoney(remaining)}</strong><small>Allocation less actual spend</small></div>
+   <div className="module-stat"><span>Uncommitted balance</span><strong>{formatMoney(remaining)}</strong><small>Allocation less actual and committed spend</small></div>
+   <div className="module-stat"><span>Committed spend</span><strong>{formatMoney(totalCommitted)}</strong><small>Reserved against active allocations</small></div>
    <div className="module-stat"><span>Active department plans</span><strong>{activeDepartmentBudgets.length}</strong><small>{draftCount} draft plans excluded from totals</small></div>
   </section>
   <section className="panel budget-health-panel"><div className="panel-header"><div><h2>Allocation health</h2><p>Actual spend compared with active department allocations</p></div><span className="budget-health-legend"><i/> Spent <i className="remaining-dot"/> Available</span></div>
-   <div className="budget-health-list">{activeDepartmentBudgets.map(b=>{const pct=b.allocated>0?b.spent/b.allocated*100:0;const safePct=Math.max(0,Math.min(100,pct));return <div className="budget-health-row" key={b.id}><div className="budget-health-name"><strong>{b.department}</strong><small>{b.owner}</small></div><div className="budget-health-track" role="meter" aria-label={b.department+" budget utilization"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(safePct)}><i style={{width:safePct+"%"}}/></div><div className="budget-health-values"><strong>{pct.toFixed(1)}%</strong><small>{formatMoney(b.spent)} / {formatMoney(b.allocated)}</small></div></div>})}{activeDepartmentBudgets.length===0&&<p className="department-empty">No active department allocations yet.</p>}</div>
+   <div className="budget-health-list">{activeDepartmentBudgets.map(b=>{const pct=b.allocated>0?b.spent/b.allocated*100:0;const safePct=Math.max(0,Math.min(100,pct));return <div className="budget-health-row" key={b.id}><div className="budget-health-name"><strong>{b.department}</strong><small>{b.owner}</small></div><div className="budget-health-track" role="meter" aria-label={b.department+" budget utilization"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(safePct)}><i style={{width:safePct+"%"}}/></div><div className="budget-health-values"><strong>{pct.toFixed(1)}%</strong><small>{formatMoney(b.spent)} actual · {formatMoney(b.committed||0)} committed</small></div></div>})}{activeDepartmentBudgets.length===0&&<p className="department-empty">No active department allocations yet.</p>}</div>
+  </section>
+  <section className="panel reallocation-panel"><div className="panel-header"><div><h2>Department reallocations</h2><p>Prepare a proposed transfer using uncommitted funds only</p></div><button type="button" className="button button-secondary compact" onClick={()=>{setReallocationNotice("");setShowReallocation(true);}}><ArrowLeftRight size={14}/> Propose reallocation</button></div>
+   <div className="reallocation-summary"><span><strong>{reallocationDrafts.length}</strong> local proposals</span><span>Drafts do not change department allocations</span></div>
+   {reallocationDrafts.length>0?<div className="reallocation-list">{reallocationDrafts.map(item=><article className="reallocation-item" key={item.id}><div className="reallocation-route"><strong>{item.from}</strong><ArrowRight size={14}/><strong>{item.to}</strong></div><div><strong>{formatMoney(item.amount)}</strong><small>{item.reason}</small></div><span className="team-status invited">{item.status}</span><small>{item.createdAt}</small></article>)}</div>:<p className="reallocation-empty">No proposals yet. Create a draft to document a potential transfer for finance review.</p>}
+   <p className="module-demo-note">Preview workflow only: proposals are held in browser memory. They are not submitted, approved, audited, or applied to budgets.</p>
   </section>
   <section className="panel budget-directory-panel"><div className="panel-header budget-directory-header"><div><h2>Budget register</h2><p>Search and filter budget plans, owners, and status</p></div><div className="budget-filters"><label className="department-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search budgets..." aria-label="Search budgets"/></label><select value={departmentFilter} onChange={e=>setDepartmentFilter(e.target.value)} aria-label="Filter by department"><option>All departments</option><option>Engineering</option><option>Product</option><option>Marketing</option><option>Operations</option><option>Sales & Growth</option></select><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} aria-label="Filter by status"><option>All statuses</option><option>Active</option><option>Draft</option></select></div></div>
-   <div className="team-table-wrap"><table className="team-table budget-table"><thead><tr><th>BUDGET</th><th>DEPARTMENT</th><th>OWNER</th><th>ALLOCATED</th><th>SPENT</th><th>REMAINING</th><th>STATUS</th><th>DETAILS</th></tr></thead><tbody>{visible.map(b=><tr key={b.id}><td><div className="budget-name-cell"><strong>{b.name}</strong><small>{b.id} · {b.period}</small></div></td><td>{b.department==="All departments"?"Organization roll-up":b.department}</td><td>{b.owner}</td><td>{formatMoney(b.allocated)}</td><td>{formatMoney(b.spent)}</td><td>{formatMoney(b.allocated-b.spent)}</td><td><span className={"team-status "+(b.status==="Active"?"active":"invited")}>{b.status}</span></td><td><button type="button" className="button button-secondary compact" aria-label={"View details for "+b.name} onClick={()=>setSelected(b.id)}>Details</button></td></tr>)}{visible.length===0&&<tr><td colSpan={8}><div className="department-empty" role="status">No budgets match these filters. <button type="button" className="text-link" onClick={()=>{setQuery("");setDepartmentFilter("All departments");setStatusFilter("All statuses");}}>Clear filters</button></div></td></tr>}</tbody></table></div>
+   <div className="team-table-wrap"><table className="team-table budget-table"><thead><tr><th>BUDGET</th><th>DEPARTMENT</th><th>OWNER</th><th>ALLOCATED</th><th>ACTUAL</th><th>COMMITTED</th><th>UNCOMMITTED</th><th>STATUS</th><th>DETAILS</th></tr></thead><tbody>{visible.map(b=><tr key={b.id}><td><div className="budget-name-cell"><strong>{b.name}</strong><small>{b.id} · {b.period}</small></div></td><td>{b.department==="All departments"?"Organization roll-up":b.department}</td><td>{b.owner}</td><td>{formatMoney(b.allocated)}</td><td>{formatMoney(b.spent)}</td><td>{formatMoney(b.committed||0)}</td><td>{formatMoney(b.allocated-b.spent-(b.committed||0))}</td><td><span className={"team-status "+(b.status==="Active"?"active":"invited")}>{b.status}</span></td><td><button type="button" className="button button-secondary compact" aria-label={"View details for "+b.name} onClick={()=>setSelected(b.id)}>Details</button></td></tr>)}{visible.length===0&&<tr><td colSpan={9}><div className="department-empty" role="status">No budgets match these filters. <button type="button" className="text-link" onClick={()=>{setQuery("");setDepartmentFilter("All departments");setStatusFilter("All statuses");}}>Clear filters</button></div></td></tr>}</tbody></table></div>
    <div className="department-foot"><span>Showing {visible.length} of {budgets.length} budget records</span><span>Illustrative preview · Changes reset on refresh</span></div>
   </section>
   {showCreate&&<div className="module-modal-backdrop" onClick={()=>setShowCreate(false)}><section className="module-modal" role="dialog" aria-modal="true" aria-labelledby="budget-create-title" onClick={e=>e.stopPropagation()}><button type="button" className="module-modal-close" onClick={()=>setShowCreate(false)} aria-label="Close form"><X size={17}/></button><p className="eyebrow">BUDGET WORKFLOW</p><h2 id="budget-create-title">Create a budget draft</h2><p className="page-subtitle">Prepare a proposed allocation for the 2027 planning cycle.</p><form className="department-form" onSubmit={createBudget}><label>Budget name<input autoFocus value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Customer success expansion" maxLength={80} required/></label><label>Department<select aria-label="Budget department" value={department} onChange={e=>setDepartment(e.target.value)}><option>Engineering</option><option>Product</option><option>Marketing</option><option>Operations</option><option>Sales & Growth</option></select></label><label>Budget owner<input value={owner} onChange={e=>setOwner(e.target.value)} placeholder="Responsible budget owner" maxLength={80} required/></label><label>Requested allocation (USD)<input type="number" min="1" max="1000000000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="e.g. 125000" required/></label><div className="module-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowCreate(false)}>Cancel</button><button type="submit" className="button button-primary"><Plus size={15}/>Create draft</button></div></form><p className="module-demo-note">Drafts are held in browser memory only. They do not change approved totals or create a persistent finance record.</p></section></div>}
-  {chosen&&<div className="module-modal-backdrop" onClick={()=>setSelected(null)}><section className="module-modal" role="dialog" aria-modal="true" aria-labelledby="budget-detail-title" onClick={e=>e.stopPropagation()}><button type="button" className="module-modal-close" onClick={()=>setSelected(null)} aria-label="Close details"><X size={17}/></button><p className="eyebrow">BUDGET DETAILS · {chosen.id}</p><h2 id="budget-detail-title">{chosen.name}</h2><div className="module-detail-grid"><div><small>Allocated</small><strong>{formatMoney(chosen.allocated)}</strong></div><div><small>Spent</small><strong>{formatMoney(chosen.spent)}</strong></div><div><small>Available</small><strong>{formatMoney(chosen.allocated-chosen.spent)}</strong></div><div><small>Utilization</small><strong>{chosen.allocated?((chosen.spent/chosen.allocated)*100).toFixed(1):"0.0"}%</strong></div></div><p className="page-subtitle">Owner: {chosen.owner} · Department: {chosen.department==="All departments"?"Organization roll-up":chosen.department} · Period: {chosen.period}</p><p className="module-demo-note">This is illustrative sample data. No connected accounting or approval record is available.</p></section></div>}
+  {chosen&&<div className="module-modal-backdrop" onClick={()=>setSelected(null)}><section className="module-modal" role="dialog" aria-modal="true" aria-labelledby="budget-detail-title" onClick={e=>e.stopPropagation()}><button type="button" className="module-modal-close" onClick={()=>setSelected(null)} aria-label="Close details"><X size={17}/></button><p className="eyebrow">BUDGET DETAILS · {chosen.id}</p><h2 id="budget-detail-title">{chosen.name}</h2><div className="module-detail-grid"><div><small>Allocated</small><strong>{formatMoney(chosen.allocated)}</strong></div><div><small>Spent</small><strong>{formatMoney(chosen.spent)}</strong></div><div><small>Committed</small><strong>{formatMoney(chosen.committed||0)}</strong></div><div><small>Uncommitted</small><strong>{formatMoney(chosen.allocated-chosen.spent-(chosen.committed||0))}</strong></div><div><small>Utilization</small><strong>{chosen.allocated?((chosen.spent/chosen.allocated)*100).toFixed(1):"0.0"}%</strong></div></div><p className="page-subtitle">Owner: {chosen.owner} · Department: {chosen.department==="All departments"?"Organization roll-up":chosen.department} · Period: {chosen.period}</p><p className="module-demo-note">This is illustrative sample data. No connected accounting or approval record is available.</p></section></div>}
+  {reallocationNotice&&<div className="team-notice" role="status" aria-live="polite"><span>{reallocationNotice}</span><button type="button" onClick={()=>setReallocationNotice("")} aria-label="Dismiss reallocation notice"><X size={14}/></button></div>}
+  {showReallocation&&<div className="module-modal-backdrop" onClick={()=>setShowReallocation(false)}><section className="module-modal" role="dialog" aria-modal="true" aria-labelledby="reallocation-title" onClick={e=>e.stopPropagation()}><button type="button" className="module-modal-close" onClick={()=>setShowReallocation(false)} aria-label="Close reallocation form"><X size={17}/></button><p className="eyebrow">BUDGET CONTROL</p><h2 id="reallocation-title">Propose a reallocation</h2><p className="page-subtitle">Prepare a proposed transfer between department plans. This saves a draft only.</p><form className="department-form" onSubmit={createReallocationDraft}><label>Source department<select value={fromDepartment} onChange={e=>setFromDepartment(e.target.value)}>{activeDepartmentBudgets.map(b=><option key={b.department}>{b.department}</option>)}</select></label><label>Destination department<select value={toDepartment} onChange={e=>setToDepartment(e.target.value)}>{activeDepartmentBudgets.map(b=><option key={b.department}>{b.department}</option>)}</select></label><div className="reallocation-available"><span>Uncommitted source balance</span><strong>{formatMoney(sourceAvailable)}</strong></div><label>Transfer amount (USD)<input type="number" min="1" step="1" value={transferAmount} onChange={e=>setTransferAmount(e.target.value)} placeholder="e.g. 25000" required/></label><label>Business reason<textarea value={transferReason} onChange={e=>setTransferReason(e.target.value)} placeholder="Explain why the receiving department needs this allocation..." maxLength={500} required/></label><div className="module-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowReallocation(false)}>Cancel</button><button type="submit" className="button button-primary"><Plus size={15}/>Save proposal draft</button></div></form><p className="module-demo-note">No allocation changes when this draft is saved. Approval routing and audit history require the backend workflow.</p></section></div>}
  </div>;
 }
 

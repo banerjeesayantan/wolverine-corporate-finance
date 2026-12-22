@@ -7,11 +7,12 @@ test.beforeEach(async ({ page }) => {
 
 test("budget totals reconcile and exclude the organization roll-up duplicate", async ({ page }) => {
   const metrics = page.locator(".budget-metrics .module-stat");
-  await expect(metrics).toHaveCount(4);
+  await expect(metrics).toHaveCount(5);
   await expect(metrics.nth(0)).toContainText("$2,450,000");
   await expect(metrics.nth(1)).toContainText("$1,433,000");
-  await expect(metrics.nth(2)).toContainText("$1,017,000");
-  await expect(metrics.nth(3)).toContainText("5");
+  await expect(metrics.nth(2)).toContainText("$930,000");
+  await expect(metrics.nth(3)).toContainText("$87,000");
+  await expect(metrics.nth(4)).toContainText("5");
   await expect(page.getByRole("meter")).toHaveCount(5);
   await expect(page.getByRole("meter").first()).toHaveAttribute("aria-valuenow", "78");
 });
@@ -29,7 +30,7 @@ test("creates a draft without changing approved budget totals", async ({ page })
   await expect(page.getByRole("status")).toContainText("Draft added to this browser preview");
   await expect(metrics.nth(0)).toContainText("$2,450,000");
   await expect(metrics.nth(1)).toContainText("$1,433,000");
-  await expect(metrics.nth(2)).toContainText("$1,017,000");
+  await expect(metrics.nth(2)).toContainText("$930,000");
   await expect(page.getByRole("row").filter({ hasText: "Customer Success Expansion" })).toContainText("Draft");
 });
 
@@ -80,4 +81,34 @@ test("budget workspace has no document-level horizontal overflow on phone and de
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(documentWidth, "document overflow at " + width + "px").toBeLessThanOrEqual(width);
   }
+});
+
+
+test("reallocation proposal validates available funds and stays a draft", async ({ page }) => {
+  await page.getByRole("button", { name: "Propose reallocation" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("Uncommitted source balance")).toBeVisible();
+  await page.getByLabel("Transfer amount (USD)").fill("900000");
+  await page.getByLabel("Business reason").fill("Move funds for the product launch.");
+  await page.getByRole("button", { name: "Save proposal draft" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("exceeds the source department");
+  await page.getByLabel("Transfer amount (USD)").fill("25000");
+  await page.getByRole("button", { name: "Save proposal draft" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("No funds were moved");
+  await expect(page.locator(".reallocation-item")).toHaveCount(1);
+  await expect(page.locator(".reallocation-item")).toContainText("Draft · not submitted");
+  await expect(page.locator(".reallocation-item")).toContainText("$25,000");
+});
+
+test("reallocation cannot use the same source and destination department", async ({ page }) => {
+  await page.getByRole("button", { name: "Propose reallocation" }).click();
+  await page.getByLabel("Source department").selectOption("Engineering");
+  await page.getByLabel("Destination department").selectOption("Engineering");
+  await page.getByLabel("Transfer amount (USD)").fill("1000");
+  await page.getByLabel("Business reason").fill("Test same department validation.");
+  await page.getByRole("button", { name: "Save proposal draft" }).click();
+  await expect(page.getByRole("status")).toContainText("different departments");
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

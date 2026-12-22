@@ -42,6 +42,13 @@ type Budget = {
   - Require an idempotency key; reject duplicate names only according to the server's organization/period policy.
 - `PATCH /api/v1/organizations/{organizationId}/budgets/{budgetId}`
   - Request includes `version` and editable draft fields. Server returns conflict on stale version.
+- `POST /api/v1/organizations/{organizationId}/budget-reallocations`
+  - Request: `{ sourceBudgetId, destinationBudgetId, amountMinor, currency, reason, sourceVersion, destinationVersion }`.
+  - Creates a proposed transfer only; the server must validate organization scope, distinct budgets, uncommitted balance, currency match, budget versions, and caller permission.
+  - Response: `{ data: { id, status: "pending_approval", ... }, auditEventId }`. A successful request must create an immutable audit event and enter the configured approval workflow; funds must not move before approval.
+- `GET /api/v1/organizations/{organizationId}/budget-reallocations`
+  - Query: `status`, `sourceBudgetId`, `destinationBudgetId`, `cursor`, `limit`.
+  - Returns organization-scoped proposal history with actor, timestamps, decision, reason, and audit-event reference.
 - `POST /api/v1/organizations/{organizationId}/budgets/{budgetId}/submit`
   - Explicitly submits a draft into the approval workflow; this UI preview does not perform this action.
 
@@ -49,9 +56,9 @@ type Budget = {
 
 - Organization roll-up records are summaries, not department allocations. Never add a roll-up to its component department budgets.
 - Only approved/active budgets contribute to approved allocation totals. Draft and pending-approval amounts are displayed separately.
-- Available amount is `allocated - actualSpend - committed` when the finance policy defines committed spend as reserved; the API must state the policy in its response. The current preview has no committed-spend field, so it calculates `allocated - actualSpend`.
+- Available amount is `allocated - actualSpend - committed`. The API must define which commitment states reserve funds and return the authoritative committed amount. The frontend preview displays illustrative committed spend and uncommitted balance separately.
 - Currency amounts use integer minor units and a declared currency. Do not sum across currencies without an explicit conversion snapshot.
-- The server is authoritative for organization scope, permissions, approvals, versioning, and audit history.
+- The server is authoritative for organization scope, permissions, approvals, versioning, and audit history. Reallocation proposals require a server-side approval decision and immutable audit event before any allocation mutation is applied.
 
 ## UI states
 
@@ -65,4 +72,4 @@ type Budget = {
 
 ## Current implementation boundary
 
-The current page uses illustrative fixtures and in-memory state. Create draft, filter, detail, and CSV export interactions are local preview behavior only. A refresh resets the changes. No organization-specific financial isolation or live finance integration is claimed.
+The current page uses illustrative fixtures and in-memory state. Create draft, filter, detail, CSV export, and reallocation-proposal interactions are local preview behavior only. Reallocation proposals are validated against the source department's uncommitted balance but do not move funds, submit for approval, or create audit events. A refresh resets the changes. No organization-specific financial isolation or live finance integration is claimed.
