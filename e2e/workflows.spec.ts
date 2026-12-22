@@ -18,6 +18,8 @@ test("journey 1: budget to department, project, expenses, and back to budget", a
   await page.getByRole("link", { name: "Back to previous view" }).click();
   await expect(page).toHaveURL(/\/budgets\?budgetId=BUD-2026-02/);
   await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Close details" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "BUD-2026-02" })).toBeVisible();
 });
 
 test("journey 2: expense opens its approval, decision returns with the same result", async ({ page }) => {
@@ -31,6 +33,8 @@ test("journey 2: expense opens its approval, decision returns with the same resu
   const detail = page.getByRole("dialog");
   await expect(detail).toBeVisible();
   await expect(detail.getByText("Approved", { exact: true })).toBeVisible();
+  await detail.getByRole("button", { name: "Close review" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "EXP-2048" })).toContainText("Approved");
 });
 
 test("journey 3: department opens its projects, budget, and related expenses", async ({ page }) => {
