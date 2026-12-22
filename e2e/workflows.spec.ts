@@ -1,0 +1,102 @@
+import { expect, test } from "@playwright/test";
+
+test("journey 1: budget to department, project, expenses, and back to budget", async ({ page }) => {
+  await page.goto("/budgets?budgetId=BUD-2026-02");
+  await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
+  await page.getByRole("link", { name: "Open department" }).click();
+  await expect(page.getByRole("heading", { name: "Engineering", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Related projects" }).click();
+  await expect(page.getByRole("heading", { name: "Project Budgets" })).toBeVisible();
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await page.getByRole("button", { name: "Details" }).first().click();
+  await expect(page.getByRole("heading", { name: "Cloud Infrastructure Modernization" })).toBeVisible();
+  await page.getByRole("link", { name: "Department expenses" }).click();
+  await expect(page.getByRole("heading", { name: "Expense Management" })).toBeVisible();
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  await expect(page).toHaveURL(/\\/budgets\\?budgetId=BUD-2026-02/);
+  await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
+});
+
+test("journey 2: expense opens its approval, decision returns with the same result", async ({ page }) => {
+  await page.goto("/expenses?expenseId=EXP-2048");
+  await expect(page.getByRole("heading", { name: "Figma, Inc." })).toBeVisible();
+  await page.getByRole("link", { name: "Open approval review" }).click();
+  await expect(page.getByRole("heading", { name: "Annual design platform renewal" })).toBeVisible();
+  await page.getByRole("button", { name: "Approve request" }).click();
+  await expect(page.getByRole("status")).toContainText("browser session preview only");
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  const detail = page.getByRole("dialog");
+  await expect(detail).toBeVisible();
+  await expect(detail.getByText("Approved", { exact: true })).toBeVisible();
+});
+
+test("journey 3: department opens its budget, projects, and related expenses", async ({ page }) => {
+  await page.goto("/departments?department=Engineering");
+  await expect(page.getByRole("heading", { name: "Engineering", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "View department budget" }).click();
+  await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
+  await page.getByRole("link", { name: "Related expenses" }).click();
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await expect(page.locator(".expense-table tbody tr")).toHaveCount(2);
+});
+
+test("journey 4: vendor profile exposes contract and spend context and returns to directory", async ({ page }) => {
+  await page.goto("/vendors");
+  await page.getByRole("button", { name: /Atlas Cloud Services/ }).first().click();
+  const profile = page.getByRole("dialog");
+  await expect(profile.getByRole("heading", { name: "Atlas Cloud Services" })).toBeVisible();
+  await expect(profile.getByText("Active", { exact: true })).toBeVisible();
+  await expect(profile.getByText("$184,500")).toBeVisible();
+  await profile.getByRole("button", { name: "Return to vendor directory" }).click();
+  await expect(page.getByRole("heading", { name: "Supplier directory" })).toBeVisible();
+});
+
+test("journey 5: notification opens the referenced approval and returns to inbox", async ({ page }) => {
+  await page.goto("/notifications");
+  await page.getByRole("button", { name: "Open related workflow" }).first().click();
+  await expect(page).toHaveURL(/\\/approvals\\?/);
+  await expect(page.getByRole("heading", { name: "Annual design platform renewal" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+});
+
+test("journey 6: report department drill-through opens matching expense records", async ({ page }) => {
+  await page.goto("/reports");
+  const engineeringRow = page.getByRole("row").filter({ hasText: "Engineering" });
+  await engineeringRow.getByRole("link", { name: "View expenses" }).click();
+  await expect(page).toHaveURL(/\\/expenses\\?/);
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await expect(page.locator(".expense-table tbody tr")).toHaveCount(2);
+  await page.getByRole("link", { name: "Back to previous view" }).click();
+  await expect(page.getByRole("heading", { name: "Reports & Analytics" })).toBeVisible();
+});
+
+test("journey 7: team member opens role and access context and returns to directory", async ({ page }) => {
+  await page.goto("/team");
+  await page.getByRole("button", { name: "View access details" }).nth(1).click();
+  const detail = page.getByRole("dialog");
+  await expect(detail.getByRole("heading", { name: "Marcus Chen" })).toBeVisible();
+  await expect(detail.getByText("Admin", { exact: true })).toBeVisible();
+  await expect(detail.getByText("Workspace administration", { exact: true })).toBeVisible();
+  await detail.getByRole("button", { name: "Return to team directory" }).click();
+  await expect(page.getByRole("heading", { name: "Member directory" })).toBeVisible();
+});
+
+test("journey 8: settings save and cancel return to the previous view", async ({ page }) => {
+  await page.goto("/settings?returnTo=%2Fbudgets%3Fdepartment%3DEngineering");
+  await page.getByLabel("Organization name").fill("Northstar Labs Preview");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status")).toContainText("browser session preview only");
+  await page.getByRole("button", { name: "Return to previous view" }).click();
+  await expect(page).toHaveURL(/\\/budgets\\?department=Engineering/);
+  await expect(page.getByLabel("Filter by department")).toHaveValue("Engineering");
+
+  await page.goto("/settings?returnTo=%2Fbudgets%3Fdepartment%3DProduct");
+  await page.getByLabel("Organization name").fill("Discard this preview edit");
+  await page.getByRole("button", { name: "Cancel changes" }).click();
+  await expect(page).toHaveURL(/\\/budgets\\?department=Product/);
+  await expect(page.getByLabel("Filter by department")).toHaveValue("Product");
+});
