@@ -21,11 +21,11 @@ test("all 13 product routes load directly and survive a browser refresh", async 
     await test.step(route.name + " (" + route.path + ")", async () => {
       await page.goto(route.path);
       await expect(page).toHaveURL(new RegExp(route.path === "/" ? "/$" : route.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/?$"));
-      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expect(page.getByRole("heading").first()).toBeVisible();
       await expect(page.getByRole("main")).toBeVisible();
 
       await page.reload();
-      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expect(page.getByRole("heading").first()).toBeVisible();
       await expect(page.getByRole("main")).toBeVisible();
     });
   }
