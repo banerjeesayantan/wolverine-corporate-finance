@@ -33,6 +33,6 @@ test("all 13 product routes load directly and survive a browser refresh", async 
 
 test("an unknown product route renders the not-found recovery page", async ({ page }) => {
   await page.goto("/this-route-does-not-exist");
-  await expect(page.getByRole("heading", { name: /not found|page not found|404/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /This page isn’t available/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /overview|home|dashboard/i })).toBeVisible();
 });
