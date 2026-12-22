@@ -49,14 +49,30 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
 
 function Topbar({ onMenu, onNotifications, activeOrganizationId, onOrganizationChange, unreadNotifications }: { onMenu: () => void; onNotifications: () => void; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void; unreadNotifications: number }) {
   const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!accountOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountOpen]);
   return <header className="topbar">
     <button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button>
     <OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/>
     <div className="top-actions">
       <button className="icon-button notification-button" onClick={onNotifications} aria-label={`Open notifications, ${unreadNotifications} unread`}><Bell size={18}/>{unreadNotifications > 0 && <i aria-hidden="true"/>}</button>
-      <div className="account-menu-wrap">
+      <div className="account-menu-wrap" ref={accountMenuRef}>
         <button className="account-trigger" type="button" onClick={() => setAccountOpen(value => !value)} aria-expanded={accountOpen} aria-label="Open personal account"><span className="top-profile">SB</span></button>
-        {accountOpen && <><button className="account-dismiss" aria-label="Close account menu" onClick={() => setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-person"><span className="top-profile">SB</span><div><strong>Sayantan Banerjee</strong><small>Workspace admin</small></div></div><div className="account-menu-divider"/><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Personal account</button><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Manage account</button><p>Account actions will be connected through Clerk authentication.</p></div></>}
+        {accountOpen && <div className="account-menu" role="menu"><div className="account-menu-person"><span className="top-profile">SB</span><div><strong>Sayantan Banerjee</strong><small>Workspace admin</small></div></div><div className="account-menu-divider"/><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Personal account</button><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Manage account</button><p>Account actions will be connected through Clerk authentication.</p></div>}
       </div>
     </div>
   </header>;

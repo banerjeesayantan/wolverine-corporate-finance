@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Building2 } from "lucide-react";
 
 export type OrganizationOption = {
@@ -23,6 +23,26 @@ export function OrganizationSwitcher({
 }: OrganizationSwitcherProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const switcherRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!switcherRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
   const activeOrganization =
     organizations.find((organization) => organization.id === activeOrganizationId) ??
     organizations[0];
@@ -30,7 +50,7 @@ export function OrganizationSwitcher({
   if (!activeOrganization) return null;
 
   return (
-    <div className="organization-switcher" onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); triggerRef.current?.focus(); } }}>
+    <div className="organization-switcher" ref={switcherRef}>
       <button
         ref={triggerRef}
         type="button"
@@ -50,13 +70,6 @@ export function OrganizationSwitcher({
 
       {open && (
         <>
-          <button
-            type="button"
-            className="org-menu-dismiss"
-            aria-label="Close organization menu"
-            tabIndex={-1}
-            onClick={() => setOpen(false)}
-          />
           <div id="organization-switcher-options" className="org-switcher-menu" role="group" aria-label="Organizations">
             <p className="org-menu-heading">SWITCH ORGANIZATION</p>
             {organizations.map((organization) => {
