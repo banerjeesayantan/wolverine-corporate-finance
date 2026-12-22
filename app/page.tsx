@@ -99,9 +99,8 @@ function buildWorkflowHref(page: string, params: Record<string,string>, returnTo
 }
 function currentWorkflowPath(){return window.location.pathname+window.location.search;}
 function WorkflowContextLink({page,params,children}:{page:string;params:Record<string,string>;children:React.ReactNode}){
- const [href,setHref]=useState(()=>buildWorkflowHref(page,params));
- useEffect(()=>{setHref(buildWorkflowHref(page,params,currentWorkflowPath()));},[]);
- return <Link className="text-link" href={href}>{children}</Link>;
+ const router=useRouter();
+ return <Link className="text-link" href={buildWorkflowHref(page,params)} onClick={event=>{event.preventDefault();router.push(buildWorkflowHref(page,params,currentWorkflowPath()));}}>{children}</Link>;
 }
 function WorkflowReturnLink(){
  const [href,setHref]=useState<string|null>(null);
