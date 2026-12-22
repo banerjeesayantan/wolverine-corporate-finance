@@ -463,6 +463,71 @@ Work in small, reviewable slices. Complete and verify shared dependencies before
 - Record actual build, lint, typecheck, and test results; do not assume they pass.
 - Record current deployment state separately from local and CI verification.
 
+#### Initial audit evidence snapshot — 23 December 2026
+
+**Audited branch:** `feat/organization-switcher`  
+**Audited commit:** `b71ac8c9f45336da1553997368ddaa63e3271326`  
+**Audit scope:** source and configuration inspection through GitHub; CI evidence from the recorded workflow run. This is not a claim of full manual or visual QA.
+
+**Application and route inventory**
+
+- All 13 named product areas have corresponding page components in `app/page.tsx`.
+- The page components are concentrated in one 862-line file: shared Sidebar/Topbar and the 13 page areas. This is an architecture and testability concern, not a reason for a broad rewrite.
+- `lib/page-routes.ts` defines all 13 routes. `app/[section]/page.tsx` validates a section and renders the shared Home entry point.
+- Route-specific metadata is generated for the dynamic section route. Root metadata currently marks the workspace as no-index/no-follow, consistent with keeping private finance routes out of search.
+- `app/error.tsx` and `app/not-found.tsx` exist. A root `app/loading.tsx` was not present in the audited tree; widget/request-level state coverage still needs verification.
+
+**Typed contracts and data access**
+
+- TypeScript domain contracts were found for Overview and Expenses.
+- A Budgets API contract document exists under `docs/API_CONTRACTS/BUDGETS.md`, but the audited TypeScript contract directory contains only Overview and Expenses contracts.
+- The page components use illustrative records and local React state. No central API client, domain data hooks, explicit fixture-mode provider, or production fixture guard was found in the audited source.
+- This is acceptable only as clearly labelled frontend preview behavior; it does not satisfy the planned data-layer and fixture-policy acceptance criteria.
+
+**Automated verification**
+
+- Existing Playwright coverage: 25 tests across three specs — Overview (7), Expenses (9), and Budgets (9).
+- No dedicated Playwright spec was found for Approvals, Notifications, AI Personal Assistant, Reports & Analytics, Financial Insights, Departments, Team & Access, Project Budgets, Vendor Management, or Settings.
+- Recorded GitHub Actions result for the audited commit: typecheck passed, lint passed, production build passed, and Playwright reported 24 passed / 1 failed.
+- The failing case is `reallocation proposal validates available funds and stays a draft`. The test expects an accessible status message when an amount exceeds the source balance, but the message is not exposed. Investigate the native input constraint/form submission path and retain an accessible validation message; do not weaken the test.
+- Manual route/workflow QA and full visual QA have not yet been evidenced by this audit.
+
+**Initial page status matrix**
+
+| Product area | UI/source | Typed TypeScript contract | Playwright coverage | Initial status |
+| --- | --- | --- | --- | --- |
+| Overview | Present; illustrative/local state | Present | 7 tests | In progress |
+| Budgets | Present; local draft/reallocation preview | Not found in TS contract directory; Markdown API contract exists | 9 tests; 1 failing | In progress |
+| Expenses | Present; local preview workflows | Present | 9 tests | In progress |
+| Approvals | Present; local preview workflow | Not found | None found | In progress |
+| Notifications | Present; local notification state | Not found | None found | In progress |
+| AI Personal Assistant | Present; predefined/local assistant behavior | Not found | None found | In progress |
+| Reports & Analytics | Present; illustrative reporting data | Not found | None found | In progress |
+| Financial Insights | Present; illustrative/local calculations | Not found | None found | In progress |
+| Departments | Present; local create/detail behavior | Not found | None found | In progress |
+| Team & Access | Present; local member/role preview behavior | Not found | None found | In progress |
+| Project Budgets | Present; local preview workflow | Not found | None found | In progress |
+| Vendor Management | Present; local vendor register | Not found | None found | In progress |
+| Settings | Present; local settings state | Not found | None found | In progress |
+
+**Confirmed issues to carry into implementation**
+
+1. The dashboard stylesheet defines a light workspace palette (light canvas, white sidebar/panels/menus), while the plan requires a charcoal/near-black workspace. The dark tokens in `app/globals.css` currently cover route-state styling but do not make the dashboard shell dark. Resolve this with a focused token/surface correction that preserves layout and interactions.
+2. The account menu's “Personal account” and “Manage account” actions only close the menu. They currently have no destination or meaningful disabled explanation.
+3. The Budgets reallocation over-limit validation does not expose the expected accessible status message; see the failing Playwright case above.
+4. Sample finance records and local state are embedded in page components. Introduce an explicit, labelled development fixture boundary and ensure production never silently presents fixtures as live records.
+5. The page implementation is concentrated in `app/page.tsx`; refactor incrementally by domain only after shared behavior and regression coverage are protected.
+6. Responsive CSS breakpoints exist, and some page specs check overflow at multiple widths. The full required viewport matrix has not been verified for all 13 areas.
+7. Accessibility behavior is partially implemented (including some Escape/focus handling), but a complete keyboard, dialog focus, status announcement, and assistive-technology audit is outstanding.
+
+**Phase 0 closeout still required**
+
+- Finish the per-page component/action/route inventory, including every visible button, menu item, form, filter, row action, and empty/error state.
+- Verify all 13 direct routes, refresh, browser Back/Forward, and the eight cross-page journeys in Section 4.
+- Capture full viewport and accessibility evidence for every page class.
+- Confirm the current Vercel deployment result independently from the GitHub Actions result.
+- Keep the matrix statuses at In progress until the corresponding evidence exists. The current source/CI snapshot is a baseline, not Phase 0 completion.
+
 ### Phase 1 — Shared frontend foundation
 
 - Establish route conventions, dynamic titles, 404 behavior, loading/error boundaries, toast patterns, responsive shell, and design tokens.
