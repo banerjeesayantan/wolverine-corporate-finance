@@ -96,7 +96,8 @@ test("journey 8: settings save and cancel return to the previous view", async ({
   await page.goto("/settings?returnTo=%2Fbudgets%3Fdepartment%3DEngineering");
   await page.getByLabel("Organization name").fill("Northstar Labs Preview");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("status")).toContainText("browser session preview only");
+  await expect(page.locator(".settings-save-note")).toContainText("browser session preview only");
+  await expect(page.locator(".settings-save-note")).toHaveAttribute("role", "status");
   await page.getByRole("button", { name: "Return to previous view" }).click();
   await expect(page).toHaveURL(/\/budgets\?department=Engineering/);
   await expect(page.getByLabel("Filter by department")).toHaveValue("Engineering");
