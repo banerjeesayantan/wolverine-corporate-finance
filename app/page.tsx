@@ -10,13 +10,12 @@ import {
   ArrowDownRight, ArrowUpRight, Bell, Bot, Building2, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard,
   Download, Ellipsis, FileText, Filter, LayoutDashboard, LogOut, Menu,
-  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
+  PanelLeftClose, PanelLeftOpen, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Users, Wallet, X, UserRound
 } from "lucide-react";
 
 const navGroups = [
   { label: "WORKSPACE", items: [{ label: "Overview", icon: LayoutDashboard, active: true }, { label: "Budgets", icon: Wallet }, { label: "Expenses", icon: CreditCard }, { label: "Approvals", icon: ShieldCheck }, { label: "Notifications", icon: Bell }] },
-  { label: "INTELLIGENCE", items: [{ label: "AI Personal Assistant", icon: Bot }, { label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] },
-  { label: "MANAGEMENT", items: [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }, { label: "Project Budgets", icon: Wallet }, { label: "Vendor Management", icon: Building2 }, { label: "Settings", icon: Settings2 }] }
+  { label: "INTELLIGENCE", items: [{ label: "AI Personal Assistant", icon: Bot }, { label: "Reports & Analytics", icon: FileText }, { label: "Financial Insights", icon: Sparkles }] }
 ];
 
 const demoOrganizations: OrganizationOption[] = [
@@ -33,25 +32,37 @@ const expenses = [
 ];
 
 function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate, onSecuritySettings, pendingApprovalCount }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void; onSecuritySettings: () => void; pendingApprovalCount: number }) {
-  const [adminOpen, setAdminOpen] = useState(false);
-  const handleBrandToggle = () => { if (collapsed) onToggleCollapse(); else { onNavigate("Overview"); onClose(); } };
+  const managementItems = [{ label: "Departments", icon: Building2 }, { label: "Team & Access", icon: Users }, { label: "Project Budgets", icon: Wallet }, { label: "Vendor Management", icon: Building2 }, { label: "Settings", icon: Settings2 }];
   return <>
     {open && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
     <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={handleBrandToggle} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-mark brand-home-toggle" onClick={() => { if (collapsed) onToggleCollapse(); else { onNavigate("Overview"); onClose(); } }} aria-label="Wolverine home" title="Wolverine">{collapsed ? <><span className="brand-logo-letter">W</span><PanelLeftOpen className="brand-open-icon" size={17}/></> : "W"}</button><span>WOLVERINE</span><span className="brand-ai">AI</span>{!collapsed && <button className="sidebar-collapse-toggle" onClick={onToggleCollapse} aria-label="Collapse sidebar" title="Collapse sidebar"><PanelLeftClose size={17}/></button>}<button className="mobile-close" onClick={onClose} aria-label="Close menu"><X size={18}/></button></div>
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`nav-item ${activePage === item.label ? "active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={onClose}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">{pendingApprovalCount}</span>}</Link>)}</section>)}
       </div>
-      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap">{adminOpen && <div className="admin-menu"><p>WORKSPACE ADMIN</p><button onClick={() => { onNavigate("Settings"); setAdminOpen(false); }}><Settings2 size={15}/> Settings</button><button onClick={() => { onNavigate("Team & Access"); setAdminOpen(false); }}><Users size={15}/> Members & roles</button><button onClick={() => { onSecuritySettings(); setAdminOpen(false); }}><ShieldCheck size={15}/> Security & access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
+      <div className="sidebar-admin">
+        <p className="nav-label">ADMIN & ORGANIZATION</p>
+        {managementItems.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`nav-item ${activePage === item.label ? "active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={onClose}><item.icon size={18}/><span>{item.label}</span></Link>)}
+      </div>
+      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button></div>
     </aside>
   </>;
 }
 
 function Topbar({ onMenu, onNotifications, activeOrganizationId, onOrganizationChange, unreadNotifications }: { onMenu: () => void; onNotifications: () => void; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void; unreadNotifications: number }) {
-  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button><OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/><div className="top-actions"><button className="icon-button notification-button" onClick={onNotifications} aria-label={`Open notifications, ${unreadNotifications} unread`}><Bell size={18}/>{unreadNotifications > 0 && <i aria-hidden="true"/>}</button></div></header>;
+  const [accountOpen, setAccountOpen] = useState(false);
+  return <header className="topbar">
+    <button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={20}/></button>
+    <OrganizationSwitcher organizations={demoOrganizations} activeOrganizationId={activeOrganizationId} onOrganizationChange={onOrganizationChange}/>
+    <div className="top-actions">
+      <button className="icon-button notification-button" onClick={onNotifications} aria-label={`Open notifications, ${unreadNotifications} unread`}><Bell size={18}/>{unreadNotifications > 0 && <i aria-hidden="true"/>}</button>
+      <div className="account-menu-wrap">
+        <button className="account-trigger" type="button" onClick={() => setAccountOpen(value => !value)} aria-expanded={accountOpen} aria-label="Open account menu"><span className="top-profile">SB</span><span className="account-trigger-copy"><strong>Sayantan Banerjee</strong><small>Workspace admin</small></span><ChevronDown size={14}/></button>
+        {accountOpen && <><button className="account-dismiss" aria-label="Close account menu" onClick={() => setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-person"><span className="top-profile">SB</span><div><strong>Sayantan Banerjee</strong><small>Workspace admin</small></div></div><div className="account-menu-divider"/><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Personal account</button><button role="menuitem" onClick={() => { setAccountOpen(false); }}>Manage account</button><p>Account actions will be connected through Clerk authentication.</p></div></>}
+      </div>
+    </div>
+  </header>;
 }
-
-
 
 function MetricCard({ title, value, change, note, icon: Icon }: { title: string; value: string; change: string; note: string; icon: React.ElementType }) {
   return <div className="metric-card"><div className="metric-top"><span>{title}</span><div className="metric-icon"><Icon size={17}/></div></div><div className="metric-value">{value}</div><div className="metric-foot"><span className="change neutral">{change}</span><span>{note}</span></div></div>;

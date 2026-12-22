@@ -1033,3 +1033,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .budget-planning-page .module-modal input:focus-visible,.budget-planning-page .module-modal select:focus-visible,.budget-planning-page .budget-filters select:focus-visible,.budget-planning-page .budget-filters input:focus-visible{outline:2px solid #a8cf58;outline-offset:2px}
 .budget-planning-page .budget-health-track:focus-visible{outline:2px solid #a8cf58;outline-offset:3px}
 @media(max-width:420px){.budget-planning-page .page-heading .heading-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.budget-planning-page .page-heading .heading-actions .button{justify-content:center;padding-inline:9px}.budget-planning-page .budget-directory-header{padding:15px 13px}.budget-planning-page .budget-health-row{grid-template-columns:minmax(0,1fr) auto}.budget-planning-page .budget-health-values small{font-size:8px}}
+
+
+/* Sidebar information architecture: management belongs in the lower admin area. */
+.sidebar-admin{flex:0 0 auto;padding:12px 0 8px;border-top:1px solid #29332b;margin-top:8px}
+.sidebar-admin .nav-label{margin-bottom:7px}
+.sidebar-admin .nav-item{height:35px;margin:1px 0}
+.sidebar-bottom{padding-top:7px}
+.sidebar-bottom .help-card{margin-bottom:0}
+.sidebar-collapsed .sidebar-admin .nav-label{display:none}
+.sidebar-collapsed .sidebar-admin .nav-item{justify-content:center;gap:0;padding:0}
+.sidebar-collapsed .sidebar-admin .nav-item>span{display:none}
+.sidebar-collapsed .sidebar-admin .nav-item svg{flex:0 0 auto}
+.account-menu-wrap{position:relative}
+.account-trigger{height:40px;display:flex;align-items:center;gap:9px;padding:3px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#dce5d5;cursor:pointer;text-align:left}
+.account-trigger:hover,.account-trigger[aria-expanded="true"]{background:#1b241d;border-color:#303b31}
+.account-trigger .top-profile{width:30px;height:30px;flex:0 0 30px}
+.account-trigger-copy{display:flex;flex-direction:column;gap:2px}
+.account-trigger-copy strong{font-size:10px;font-weight:650;white-space:nowrap}
+.account-trigger-copy small{font-size:9px;color:#9ba795;white-space:nowrap}
+.account-trigger>svg{color:#9ba795}
+.account-dismiss{position:fixed;inset:0;z-index:89;border:0;background:transparent}
+.account-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:90;width:238px;padding:8px;border:1px solid #303b31;border-radius:11px;background:#171e19;box-shadow:0 16px 38px #0007}
+.account-menu-person{display:flex;align-items:center;gap:10px;padding:8px}
+.account-menu-person>div{display:flex;flex-direction:column;gap:3px}
+.account-menu-person strong{font-size:11px;color:#e7eee4}
+.account-menu-person small{font-size:9px;color:#9ba795}
+.account-menu-divider{height:1px;background:#303b31;margin:5px 0}
+.account-menu>button{width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:#dce5d5;text-align:left;font-size:10px;cursor:pointer}
+.account-menu>button:hover{background:#263326}
+.account-menu>p{margin:6px 8px 3px;color:#879383;font-size:9px;line-height:1.5}
+@media(max-width:800px){.account-trigger{padding:3px}.account-trigger-copy,.account-trigger>svg{display:none}.top-actions{margin-left:auto}}

@@ -48,3 +48,9 @@ html,body{background:#101411;color:#e7eee4}
 .route-state-card h1{color:#e7eee4}
 .route-state-card p:not(.route-state-eyebrow){color:#9ba795}
 .route-state-link{color:#aebba7}
+
+
+/* Minimal route transition: a single quiet spinner, no full-page loading card. */
+.minimal-route-loading{min-height:100vh;display:grid;place-items:center;background:#101411}
+.minimal-route-spinner{width:22px;height:22px;border:2px solid #303b31;border-top-color:#a8cf58;border-radius:50%;animation:route-spin .75s linear infinite}
+@media(prefers-reduced-motion:reduce){.minimal-route-spinner{animation:none}}
