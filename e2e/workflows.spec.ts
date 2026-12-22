@@ -33,8 +33,13 @@ test("journey 2: expense opens its approval, decision returns with the same resu
   await expect(detail.getByText("Approved", { exact: true })).toBeVisible();
 });
 
-test("journey 3: department opens its budget, projects, and related expenses", async ({ page }) => {
+test("journey 3: department opens its projects, budget, and related expenses", async ({ page }) => {
   await page.goto("/departments?department=Engineering");
+  await expect(page.getByRole("heading", { name: "Engineering", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Related projects" }).click();
+  await expect(page.getByRole("heading", { name: "Project Budgets" })).toBeVisible();
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await page.getByRole("link", { name: "Back to previous view" }).click();
   await expect(page.getByRole("heading", { name: "Engineering", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "View department budget" }).click();
   await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
@@ -50,7 +55,9 @@ test("journey 4: vendor profile exposes contract and spend context and returns t
   await expect(profile.getByRole("heading", { name: "Atlas Cloud Services" })).toBeVisible();
   await expect(profile.getByText("Active", { exact: true })).toBeVisible();
   await expect(profile.getByText("$184,500")).toBeVisible();
-  await profile.getByRole("button", { name: "Return to vendor directory" }).click();
+  await profile.getByRole("link", { name: "Review department expense register" }).click();
+  await expect(page.getByLabel("Filter department")).toHaveValue("Engineering");
+  await page.getByRole("link", { name: "Back to previous view" }).click();
   await expect(page.getByRole("heading", { name: "Supplier directory" })).toBeVisible();
 });
 
