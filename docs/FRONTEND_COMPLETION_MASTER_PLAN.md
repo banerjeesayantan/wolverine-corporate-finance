@@ -814,3 +814,67 @@ The user confirmed that Wolverine is intended to become the real frontend of a f
 - Avoid over-saturated information density, unnecessary charts/KPIs, excessive badges, decorative icons, and visual clutter.
 - Keep the existing visual identity and frontend-only/backend-pending boundary.
 - Actual production data reflection, high-frequency update behavior, authorization, and concurrency guarantees remain unverified until their backend services are connected and tested.
+
+---
+
+## 24. Source-level product audit and consolidation proposal — 2026-12-23
+
+**Audit status:** Initial source-level audit completed. Full interactive, accessibility, and visual verification remains in progress. No product routes have been removed or merged as part of this audit.
+
+### 24.1 Existing route decisions
+
+| Existing area | Audit decision | Required capability preservation |
+|---|---|---|
+| Overview | Keep | Organization-level financial position and decision-useful summaries. |
+| Budgets | Keep | Budget ownership, allocations, utilization, commitments, variance, and reallocation workflow. |
+| Expenses | Keep | Expense register, claim detail, receipt metadata, policy context, and status. |
+| Approvals | Keep | Review queue, decision context, and approval outcome. |
+| Notifications | Keep | Actionable events linked to their source workflows. |
+| AI Personal Assistant | Defer from primary navigation pending a real model integration, or retain only as explicitly labelled preview | Do not imply model reasoning, live financial context, or authoritative recommendations from scripted responses. |
+| Reports & Analytics | Keep as the reporting destination | Preserve reporting filters, comparisons, exports, and source-record drill-through. |
+| Financial Insights | Merge into Reports & Analytics (proposal; not yet applied) | Preserve priority signals, exposure analysis, and recommended review actions as a clearly separated insights area within Reports. |
+| Departments | Keep | Department ownership, budget responsibility, projects, and related expenses. |
+| Team & Access | Keep | Member directory, presentation-level roles, and future access integration boundary. |
+| Project Budgets | Merge into Budgets (proposal; not yet applied) | Preserve project allocations, commitments, forecasts, project detail, and department context as a project-level view within Budgets. |
+| Vendor Management | Keep | Supplier profile, contract/renewal context, ownership, risk context, and related spend. |
+| Settings | Keep | Organization profile, preferences, notification preferences, and clearly non-authoritative security integration status. |
+
+### 24.2 Proposed navigation simplification — pending product approval
+
+- **Workspace:** Overview, Budgets & Projects, Expenses, Approvals, Notifications.
+- **Intelligence:** Financial Reports & Insights.
+- **Organization administration:** Departments, Team & Access, Vendor Management, Settings.
+- **AI Assistant:** Keep out of the primary navigation until it is backed by a real model and explicitly authorized financial context; if shown before then, label it as a preview.
+
+This is a proposed information architecture, not an implementation instruction. Do not delete routes, change route ownership, or remove capabilities until the user confirms the consolidation. Existing URLs should remain compatible through redirects or aliases if consolidation is approved.
+
+### 24.3 Implementation truth found in the current source
+
+- Expenses, approvals, projects, vendors, notifications, and settings currently rely on illustrative records or browser-local state for at least some visible workflows.
+- Receipt selection is not a backend upload; expense/approval changes are local preview state; project/vendor creation does not create backend records; notification read state is local; settings persistence is limited to browser session storage.
+- The AI Assistant response builder is scripted and uses illustrative figures; it is not connected to a live model or finance data service.
+- Reports and Financial Insights use illustrative sample datasets. They must not be represented as live company reporting or authoritative financial advice.
+- Existing typed contracts cover approvals, expenses, and overview; budget and remaining domain contracts require a systematic completeness audit.
+- The frontend must continue to label preview data and avoid claims of server persistence, authorization, approval execution, payment, or live updates.
+
+### 24.4 CI failure evidence and first corrections
+
+The audited GitHub Actions run **#141** (run ID `51282062091`) recorded 57 passing browser tests and 3 failures. TypeScript, lint, and production build passed. The failures were:
+1. Overview document width reached 387px at a 320px viewport.
+2. The all-routes responsive test hit the same Overview overflow.
+3. The Settings history test expected one Back action to skip the General-section history entry, although each section selection currently pushes a distinct history entry.
+
+Corrections committed on `feat/organization-switcher`:
+- Constrain the budget chart's horizontal gridline width to the available mobile viewport instead of extending it by a fixed 300px.
+- Correct the Settings history acceptance test to verify both Back steps (Preferences → General → Security), preserving the existing section-navigation behavior.
+
+These corrections are awaiting a fresh, non-cancelled CI result. They are not considered verified until the latest workflow passes.
+
+### 24.5 Next implementation sequence
+
+1. Obtain a fresh CI result for the mobile chart and Settings history corrections; fix any remaining browser failures rather than weakening acceptance coverage.
+2. Complete the full control-by-control audit across all retained workflows, including keyboard/touch, pending, validation, error, empty, permission, and recovery states.
+3. Finish the route and capability map; obtain approval before applying the proposed route consolidation.
+4. Complete the typed contract and data-access boundary audit for every domain.
+5. Verify the eight end-to-end business journeys and responsive coverage across all supported viewport classes.
+6. Record frontend test evidence, deployment status, and visual verification separately. Keep Phase 0 In Progress until every acceptance criterion is evidenced.
