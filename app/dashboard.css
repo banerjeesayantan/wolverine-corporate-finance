@@ -1096,3 +1096,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Box headings use a single title; remove secondary supporting copy consistently. */
 .panel-header > div > p,
 .panel-header > p{display:none!important}
+
+/* Product-wide card containment: prevent grid/flex children and long content from
+   painting outside their card borders at any viewport width. */
+.app-shell,
+.app-shell *,
+.app-shell *::before,
+.app-shell *::after{box-sizing:border-box}
+.app-shell .metric-grid,
+.app-shell .content-grid,
+.app-shell .module-metrics,
+.app-shell .ai-workspace,
+.app-shell .ai-side-column{min-width:0}
+.app-shell .metric-grid>*,
+.app-shell .content-grid>*,
+.app-shell .module-metrics>*,
+.app-shell .ai-workspace>*,
+.app-shell .ai-side-column>*,
+.app-shell .metric-card,
+.app-shell .module-stat,
+.app-shell .panel,
+.app-shell .ai-info-card,
+.app-shell .ai-chat-panel{min-width:0;max-width:100%}
+.app-shell .metric-card>*,
+.app-shell .module-stat>*,
+.app-shell .panel>*,
+.app-shell .ai-info-card>*{min-width:0;max-width:100%}
+.app-shell .panel-header>div{min-width:0;max-width:100%}
+.app-shell .panel-header h2,
+.app-shell .metric-top>span,
+.app-shell .module-stat>span,
+.app-shell .module-stat strong,
+.app-shell .module-stat small{overflow-wrap:anywhere}
+.app-shell img,
+.app-shell video,
+.app-shell canvas{max-width:100%}
+.app-shell .panel svg,
+.app-shell .metric-card svg,
+.app-shell .module-stat svg{max-width:100%}
