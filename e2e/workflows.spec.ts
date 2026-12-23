@@ -20,7 +20,8 @@ test("all product cards and charts remain inside their bounds across routes and 
         )).filter((element) => {
           const style = getComputedStyle(element);
           if (style.display === "none" || style.visibility === "hidden") return false;
-          return element.scrollWidth > element.clientWidth + 1;
+          const card = element as HTMLElement;
+          return card.scrollWidth > card.clientWidth + 1;
         }).map((element) => ({
           className: (element as HTMLElement).className,
           clientWidth: (element as HTMLElement).clientWidth,
