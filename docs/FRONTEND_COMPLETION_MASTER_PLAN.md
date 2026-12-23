@@ -742,3 +742,17 @@ The Settings page now keeps Save and Cancel disabled when there are no pending e
 The Playwright regression test exercises the initial clean state, dirty state, save state, second edit, and cancel/restore behavior. The first CI attempt exposed an overly brittle test locator for the disabled Save button; the test was corrected to assert the actual primary Save control's disabled state. CI #115 then passed TypeScript, lint, production build, and the full Playwright acceptance suite.
 
 **Phase 0 remains In progress.** This verifies the Settings dirty-state journey only; the wider page-by-page control inventory, accessibility audit, full visual QA, runtime/error-recovery checks, and manual verification remain open.
+
+
+### AI Assistant accessibility correction — 23 December 2026
+
+**Application commit:** `f3bc3da91d6902ebe87224b1bdfffd9703a353e1`.  
+**Regression test commit:** `ce9fa7a34fed8fcfb5d31c607a9dc8b2379f41ff`.  
+**GitHub Actions run:** [#118](https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/51269582120) — **success**.  
+**Vercel check:** success on the verified regression-test commit.
+
+The AI Assistant's conversation container is now exposed as an accessible live log with an explicit accessible name, polite announcement behavior, and relevant-additions updates. Suggested prompt controls are explicitly non-submit buttons. A Playwright regression test selects a suggested prompt and verifies both the submitted question and assistant response appear in the conversation log.
+
+CI #118 passed dependency installation, TypeScript, lint, production build, Playwright browser installation, and the browser acceptance suite. The Vercel check also succeeded.
+
+**Phase 0 remains In progress.** This focused accessibility correction does not replace the full keyboard and screen-reader audit across all page classes, visual QA, runtime/error-recovery checks, or documented manual verification.
