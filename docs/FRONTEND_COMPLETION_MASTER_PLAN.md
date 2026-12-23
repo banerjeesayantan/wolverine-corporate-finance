@@ -756,3 +756,61 @@ The AI Assistant's conversation container is now exposed as an accessible live l
 CI #118 passed dependency installation, TypeScript, lint, production build, Playwright browser installation, and the browser acceptance suite. The Vercel check also succeeded.
 
 **Phase 0 remains In progress.** This focused accessibility correction does not replace the full keyboard and screen-reader audit across all page classes, visual QA, runtime/error-recovery checks, or documented manual verification.
+
+## 22. Deep-surface audit and operational data-monitor standard
+
+The audit must recurse beyond the primary route content. A product area is not complete until its secondary and conditionally rendered surfaces have been inspected and verified.
+
+### Surfaces included in the audit
+
+- Every route and nested route, including direct links and refresh behavior.
+- Every tab, settings subsection, accordion, contextual menu, account/admin menu, dropdown, popover, tooltip, drawer, modal, and confirmation surface.
+- Hidden or role/context-triggered controls, empty states, filtered states, and alternate workflow states.
+- All table row actions, chart drill-throughs, notification destinations, breadcrumb/return paths, and keyboard-only interaction paths.
+- All Settings sections: General, Preferences, Notifications, and Security & access; include the Admin menu shortcut and direct-link behavior.
+
+### Backend-reflective screen requirements
+
+Every screen that displays business or financial data must identify its authoritative future data source through a typed domain contract and service boundary. Its UI must be capable of reflecting:
+
+- The active organization/workspace and relevant record scope.
+- The query/filter/sort/pagination context applied to the visible data.
+- A meaningful data freshness indicator or last-updated timestamp where freshness matters.
+- Loading, empty, filtered-empty, error, stale, disconnected, permission-denied, and recovery states as applicable.
+- A safe retry/refresh path and clear drill-through to the underlying records.
+- Server-confirmed mutation outcomes only; no local preview action may masquerade as a persisted approval, payment, invitation, setting, or audit event.
+
+High-frequency or operationally sensitive views must be designed for frequent updates without implying real-time delivery before a backend transport is connected. Define future polling or push-event freshness expectations in the relevant domain contract. Handle stale, delayed, duplicate, and out-of-order updates explicitly. The frontend alone cannot establish authoritative financial state or production concurrency safety.
+
+### Information hierarchy and visual restraint
+
+- Each screen should have one clear primary job and show only the metrics, fields, and actions needed for that job.
+- Prefer concise summaries with drill-through over repeating the same values in multiple cards, charts, tables, and badges.
+- Do not add charts, KPI tiles, labels, status pills, dividers, or icon decorations unless they improve an operational decision.
+- Use a consistent, restrained icon vocabulary; icons must clarify an action or category and must not replace accessible text labels.
+- Keep the existing dark neutral design language, disciplined spacing, legible typography, and restrained semantic accent colors.
+- Preserve whitespace and readable table density; do not compress important financial figures or overload screens with decorative data.
+- Visual QA must assess hierarchy and information density as well as alignment, contrast, and responsive layout.
+
+### Current Settings deep-navigation work
+
+- The existing Settings workspace contains General, Preferences, Notifications, and Security & access sections.
+- The Admin menu exposes a direct Security & access shortcut; account/authentication operations remain unavailable until their integrations exist.
+- Settings subsections are being made addressable through the `section` query parameter so a deep link, refresh, and browser history can restore the selected subsection.
+- This is frontend navigation readiness only. Security status cards describe missing integrations; they do not represent active authentication, authorization, or audit enforcement.
+- Regression coverage for direct Security access, switching to Preferences, and browser Back is added and awaits CI verification.
+
+**Acceptance rule:** Do not mark a page complete after inspecting only its default view. Record the route, nested surfaces, actions, data contract, freshness/state behavior, responsive/accessibility checks, and test evidence. Keep the existing frontend-only scope; this section does not authorize backend implementation.
+
+---
+
+## 23. User clarification — real operational frontend and restrained design
+
+The user confirmed that Wolverine is intended to become the real frontend of a fintech SaaS product, not a demo. The existing design and planning are accepted; improvements must deepen functionality and integration readiness without changing the product into an over-designed dashboard.
+
+- Audit all primary and hidden/nested product surfaces, not just the default pages.
+- Build every data-consuming screen as a backend-reflective workspace with clear typed data ownership and freshness/recovery behavior.
+- Never label fixture or browser-session preview data as live backend data.
+- Avoid over-saturated information density, unnecessary charts/KPIs, excessive badges, decorative icons, and visual clutter.
+- Keep the existing visual identity and frontend-only/backend-pending boundary.
+- Actual production data reflection, high-frequency update behavior, authorization, and concurrency guarantees remain unverified until their backend services are connected and tested.
