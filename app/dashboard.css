@@ -1070,7 +1070,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .budget-bar-axis{display:flex;flex-direction:column;justify-content:space-between;padding:3px 0 43px}
 .budget-bar-tick{height:1px;position:relative;display:flex;align-items:center;justify-content:flex-end}
 .budget-bar-tick span{font-size:9px;color:#879383;white-space:nowrap}
-.budget-bar-tick i{position:absolute;left:calc(100% + 9px);right:-300px;border-top:1px dashed #303b31;pointer-events:none}
+.budget-bar-tick i{position:absolute;left:calc(100% + 9px);right:auto;width:min(300px,calc(100vw - 120px));border-top:1px dashed #303b31;pointer-events:none}
 .budget-bar-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,8%,48px);padding:0 12% 0 5%;min-width:0}
 .budget-bar-column{display:grid;grid-template-rows:18px minmax(0,1fr) 16px 13px;justify-items:center;gap:4px;min-width:0}
 .budget-bar-value{font-size:10px;font-weight:700;color:#e7eee4;white-space:nowrap}
