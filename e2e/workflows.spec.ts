@@ -112,3 +112,27 @@ test("journey 8: settings save and cancel return to the previous view", async ({
   await expect(page).toHaveURL(/\/budgets\?department=Product/);
   await expect(page.getByLabel("Filter by department")).toHaveValue("Product");
 });
+test("settings save and cancel controls track unsaved edits accurately", async ({ page }) => {
+  await page.goto("/settings");
+  const save = page.getByRole("button", { name: "No changes" });
+  const cancel = page.getByRole("button", { name: "Cancel changes" });
+  await expect(save).toBeDisabled();
+  await expect(cancel).toBeDisabled();
+
+  await page.getByLabel("Organization name").fill("Northstar Labs Updated");
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  await expect(cancel).toBeEnabled();
+  await expect(page.locator(".settings-save-note")).toContainText("unsaved changes");
+
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: "Saved locally" })).toBeDisabled();
+  await expect(cancel).toBeDisabled();
+  await expect(page.locator(".settings-save-note")).toContainText("browser session preview only");
+
+  await page.getByLabel("Organization name").fill("Northstar Labs Edited Again");
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  await expect(page.locator(".settings-save-note")).toContainText("unsaved changes");
+  await cancel.click();
+  await expect(page.getByLabel("Organization name")).toHaveValue("Northstar Labs Updated");
+  await expect(page.getByRole("button", { name: "Saved locally" })).toBeDisabled();
+});
