@@ -192,3 +192,16 @@ test("project create and detail surfaces expose labelled modal dialogs", async (
   await page.getByRole("button", { name: "Details" }).first().click();
   await expect(page.getByRole("dialog", { name: "Cloud Infrastructure Modernization" })).toBeVisible();
 });
+test("deep settings sections survive direct links and browser history", async ({ page }) => {
+  await page.goto("/settings?section=security");
+  await expect(page.getByRole("heading", { name: "Security & access" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Security" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Preferences" }).click();
+  await expect(page).toHaveURL(/section=preferences/);
+  await expect(page.getByRole("heading", { name: "Workspace preferences" })).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/section=security/);
+  await expect(page.getByRole("heading", { name: "Security & access" })).toBeVisible();
+});
