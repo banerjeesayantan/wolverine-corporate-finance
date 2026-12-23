@@ -199,7 +199,7 @@ test("deep settings sections survive direct links and browser history", async ({
 
   await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "General" }).click();
   await expect(page.getByLabel("Organization name")).toBeVisible();
-  await expect(page.getByText("Workspace ID")).toBeVisible();
+  await expect(page.locator(".settings-panel .settings-readonly span").filter({ hasText: /^Workspace ID$/ })).toBeVisible();
   await expect(page.getByLabel("Reporting currency")).toHaveCount(0);
 
   await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Preferences" }).click();
