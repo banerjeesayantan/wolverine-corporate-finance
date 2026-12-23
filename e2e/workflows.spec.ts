@@ -136,3 +136,11 @@ test("settings save and cancel controls track unsaved edits accurately", async (
   await expect(page.getByLabel("Organization name")).toHaveValue("Northstar Labs Updated");
   await expect(page.locator(".settings-page .page-heading .heading-actions button.button-primary")).toBeDisabled();
 });
+
+test("AI assistant announces new replies through an accessible conversation log", async ({ page }) => {
+  await page.goto("/ai-assistant");
+  await page.getByRole("button", { name: "Summarize our budget position" }).click();
+  const conversation = page.getByRole("log", { name: "Conversation messages" });
+  await expect(conversation).toContainText("Summarize our budget position");
+  await expect(conversation).toContainText("Engineering has the largest allocation");
+});
