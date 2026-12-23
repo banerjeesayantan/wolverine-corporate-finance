@@ -1060,3 +1060,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Budget reallocation proposal preview */
 .reallocation-panel{padding:18px 19px;margin-bottom:15px}.reallocation-summary{display:flex;justify-content:space-between;gap:12px;padding:13px 0;color:#879383;font-size:9px;border-bottom:1px solid #2a342b}.reallocation-summary strong{color:#dce8d2;font-size:15px;margin-right:5px}.reallocation-list{display:flex;flex-direction:column}.reallocation-item{display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,1fr) auto auto;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #2a342b}.reallocation-route{display:flex;align-items:center;gap:8px;color:#a8cf58;font-size:10px}.reallocation-item>div:nth-child(2){display:flex;flex-direction:column;gap:4px}.reallocation-item>div:nth-child(2)>strong{color:#e0e8da;font-size:11px}.reallocation-item small{color:#879383;font-size:9px}.reallocation-empty{padding:17px 0;color:#879383;font-size:10px}.reallocation-available{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #303b31;border-radius:8px;background:#1c251e;color:#9ba795;font-size:10px}.reallocation-available strong{color:#dce8d2;font-size:12px}@media(max-width:760px){.reallocation-item{grid-template-columns:1fr 1fr}.reallocation-item>.team-status,.reallocation-item>small{justify-self:start}}@media(max-width:420px){.reallocation-panel{padding:15px 13px}.reallocation-summary{flex-direction:column}.reallocation-item{grid-template-columns:1fr}}
+
+
+/* Budget utilization: comparative vertical bars, with a shared monetary scale. */
+.overview-utilization-visual{min-height:250px;display:flex;flex-direction:column;gap:14px;margin-top:8px;padding:15px 4px 8px}
+.overview-utilization-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#9ba795;font-size:11px}
+.overview-utilization-heading strong{color:#edf1e8;font:700 22px Manrope,sans-serif;letter-spacing:-.6px;white-space:nowrap}
+.budget-bar-chart{height:190px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;min-width:0}
+.budget-bar-axis{display:flex;flex-direction:column;justify-content:space-between;padding:3px 0 43px}
+.budget-bar-tick{height:1px;position:relative;display:flex;align-items:center;justify-content:flex-end}
+.budget-bar-tick span{font-size:9px;color:#879383;white-space:nowrap}
+.budget-bar-tick i{position:absolute;left:calc(100% + 9px);right:-300px;border-top:1px dashed #303b31;pointer-events:none}
+.budget-bar-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,8%,48px);padding:0 12% 0 5%;min-width:0}
+.budget-bar-column{display:grid;grid-template-rows:18px minmax(0,1fr) 16px 13px;justify-items:center;gap:4px;min-width:0}
+.budget-bar-value{font-size:10px;font-weight:700;color:#e7eee4;white-space:nowrap}
+.budget-bar-plot{height:100%;width:min(100%,64px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 2px 2px;background:#222b23;border:1px solid #344034;position:relative}
+.budget-bar-fill{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;transition:height .25s ease}
+.budget-bar-fill.actual{background:linear-gradient(180deg,#b2d96b,#719b43)}
+.budget-bar-fill.limit{background:#53634c}
+.budget-bar-column>strong{font-size:10px;color:#dce5d5;font-weight:600;white-space:nowrap}
+.budget-bar-column>span{font-size:9px;color:#879383;white-space:nowrap}
+.budget-bar-remaining{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #303b31;font-size:10px;color:#9ba795}
+.budget-bar-remaining>span{display:flex;align-items:center;gap:7px}
+.budget-bar-remaining i{width:7px;height:7px;border-radius:2px;background:#53634c}
+.budget-bar-remaining strong{margin-left:auto;color:#e7eee4;font-size:11px}
+.budget-bar-remaining small{color:#879383;font-size:9px}
+.overview-utilization-visual>p{margin:0;color:#879383;font-size:9px;line-height:1.5}
+@media(max-width:520px){.overview-utilization-visual{min-height:235px;padding:10px 0 4px;gap:12px}.overview-utilization-heading strong{font-size:19px}.budget-bar-chart{height:180px;grid-template-columns:53px minmax(0,1fr);gap:7px}.budget-bar-columns{gap:14px;padding:0 4% 0 0}.budget-bar-column>strong{font-size:9px}.budget-bar-column>span{font-size:8px}.budget-bar-value{font-size:9px}.budget-bar-remaining{gap:6px;font-size:9px}.budget-bar-remaining strong{font-size:10px}}
