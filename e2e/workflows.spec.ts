@@ -197,6 +197,11 @@ test("deep settings sections survive direct links and browser history", async ({
   await expect(page.getByRole("heading", { name: "Security & access" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Security" })).toHaveAttribute("aria-current", "page");
 
+  await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "General" }).click();
+  await expect(page.getByLabel("Organization name")).toBeVisible();
+  await expect(page.getByText("Workspace ID")).toBeVisible();
+  await expect(page.getByLabel("Reporting currency")).toHaveCount(0);
+
   await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Preferences" }).click();
   await expect(page).toHaveURL(/section=preferences/);
   await expect(page.getByRole("heading", { name: "Workspace preferences" })).toBeVisible();
