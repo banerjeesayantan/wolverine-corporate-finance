@@ -1134,3 +1134,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .app-shell .panel svg,
 .app-shell .metric-card svg,
 .app-shell .module-stat svg{max-width:100%}
+
+/* Consistent inner spacing for chart and allocation panels.
+   Keep headings, legends, charts, and row content away from the panel border. */
+.panel.reports-chart-panel,
+.panel.reports-category-panel,
+.panel.budget-health-panel {
+  padding: 18px 20px 17px;
+}
+@media (max-width: 700px) {
+  .panel.reports-chart-panel,
+  .panel.reports-category-panel,
+  .panel.budget-health-panel {
+    padding: 15px 15px 15px;
+  }
+}
