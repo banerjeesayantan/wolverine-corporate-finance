@@ -162,3 +162,33 @@ test("organization switcher restores keyboard focus after Escape and selection",
   await expect(trigger).toBeFocused();
   await expect(trigger).toContainText(nextOrganization ?? "");
 });
+
+test("department detail and create surfaces expose labelled modal dialogs", async ({ page }) => {
+  await page.goto("/departments");
+  await page.getByRole("button", { name: "View details" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Engineering" })).toBeVisible();
+  await page.getByRole("button", { name: "Close details" }).click();
+  await page.getByRole("button", { name: "Add department" }).click();
+  await expect(page.getByRole("dialog", { name: "Add department" })).toBeVisible();
+});
+
+test("team invitation surface exposes a labelled modal dialog", async ({ page }) => {
+  await page.goto("/team");
+  await page.getByRole("button", { name: "Invite member" }).click();
+  await expect(page.getByRole("dialog", { name: "Invite a team member" })).toBeVisible();
+});
+
+test("approval review surface exposes a labelled modal dialog", async ({ page }) => {
+  await page.goto("/approvals");
+  await page.getByRole("button", { name: "Review" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Annual design platform renewal" })).toBeVisible();
+});
+
+test("project create and detail surfaces expose labelled modal dialogs", async ({ page }) => {
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "New project budget" }).click();
+  await expect(page.getByRole("dialog", { name: "Create project budget" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Details" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Platform migration" })).toBeVisible();
+});
