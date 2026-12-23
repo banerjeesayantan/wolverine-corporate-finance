@@ -804,7 +804,7 @@ function SettingsPage({ initialSection = "General" }: { initialSection?: string 
   const router=useRouter();
   const baseline=useRef({organization:"Northstar Labs",timezone:"Asia/Kolkata",currency:"USD",fiscalYear:"January",emailUpdates:true,inAppAlerts:true,weeklyDigest:false});
   const [returnTo,setReturnTo]=useState<string|null>(null);
-  const hasChanges=organization!==baseline.current.organization||timezone!==baseline.current.timezone||currency!==baseline.current.currency||fiscalYear!==baseline.current.fiscalYear||emailUpdates!==baseline.current.emailUpdates||inAppAlerts!==baseline.current.inAppAlerts||weeklyDigest!==baseline.current.weeklyDigest);
+  const hasChanges=organization!==baseline.current.organization||timezone!==baseline.current.timezone||currency!==baseline.current.currency||fiscalYear!==baseline.current.fiscalYear||emailUpdates!==baseline.current.emailUpdates||inAppAlerts!==baseline.current.inAppAlerts||weeklyDigest!==baseline.current.weeklyDigest;
   useEffect(()=>{const value=new URLSearchParams(window.location.search).get("returnTo");if(value&&value.startsWith("/")&&!value.startsWith("//"))setReturnTo(value);},[]);
   const sections=["General","Preferences","Notifications","Security"];
   useEffect(()=>{try{const raw=sessionStorage.getItem("wolverine-preview-settings");if(raw){const value=JSON.parse(raw) as typeof baseline.current;baseline.current=value;setOrganization(value.organization);setTimezone(value.timezone);setCurrency(value.currency);setFiscalYear(value.fiscalYear);setEmailUpdates(value.emailUpdates);setInAppAlerts(value.inAppAlerts);setWeeklyDigest(value.weeklyDigest);}}catch{}},[]);
