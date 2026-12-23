@@ -689,3 +689,28 @@ The frontend phase is complete only when all applicable conditions below are evi
 8. Commit project changes to `feat/organization-switcher`.
 9. Do not merge into `main` without explicit user approval.
 10. Treat this Markdown file as the single authoritative implementation and acceptance plan. Update the tracked completion matrix and evidence as work progresses; do not create duplicate planning documents.
+
+### Phase 0 verification update — 23 December 2026
+
+**Application commit:** `e3c320e290b635636d260d0dcab5b1c150744134`  
+**GitHub Actions run:** [#105](https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/51160923295) — **success**.  
+**Vercel deployment:** [READY](https://wolverine-corporate-finance-5g4h1you1.vercel.app).
+
+The complete CI job passed TypeScript, lint, production build, Playwright browser installation, and the browser acceptance suite.
+
+**Playwright result: 37 passed, 0 failed.** The run explicitly reports all eight required cross-page journeys as passed:
+
+1. Budget → department → project → expenses → budget return.
+2. Expense → approval → decision → expense result.
+3. Department → projects, budget, and related expenses.
+4. Vendor profile → contract/spend context → directory.
+5. Notification → referenced approval → inbox.
+6. Report department drill-through → matching expenses.
+7. Team member → role/access context → directory.
+8. Settings save/cancel → previous view.
+
+The same run also passed the route tests for all 13 product routes loading directly and surviving refresh, unknown-route recovery, browser Back/Forward, and horizontal-overflow checks across the configured viewport widths. Existing Budgets, Expenses, and Overview functional tests also passed.
+
+**Journey status:** all eight automated journey tests are now verified on the application commit above. The earlier statement that the eight tests were pending CI is superseded by this result.
+
+**Remaining Phase 0 work:** automated journey success does not replace the remaining page-by-page control inventory, full keyboard/screen-reader accessibility audit, full visual QA across page classes and required viewport matrix, runtime/error-recovery checks, and documented manual verification. The test suite's overflow coverage is not a complete visual/responsive audit. Continue to keep Phase 0 **In progress** until all closeout evidence is recorded.
