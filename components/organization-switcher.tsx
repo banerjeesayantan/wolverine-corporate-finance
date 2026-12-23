@@ -85,6 +85,7 @@ export function OrganizationSwitcher({
                       onOrganizationChange(organization.id);
                     }
                     setOpen(false);
+                    triggerRef.current?.focus();
                   }}
                 >
                   <span className="org-option-avatar">{organization.initials}</span>
