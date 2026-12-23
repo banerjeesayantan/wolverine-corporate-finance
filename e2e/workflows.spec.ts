@@ -28,7 +28,8 @@ test("project detail calculates uncommitted funds after actual and committed cos
   const detail = page.getByRole("dialog", { name: "Cloud Infrastructure Modernization" });
   await expect(detail).toBeVisible();
   await expect(detail.getByText("Uncommitted balance")).toBeVisible();
-  await expect(detail.locator(".module-detail-grid")).toContainText("-$10,800.00");
+  await expect(detail.locator(".module-detail-grid")).toContainText("-$10,800");
+  await expect(detail.locator(".module-detail-grid strong.project-overrun")).toContainText("-$10,800");
 });
 
 test("budget CSV includes committed costs and calculates uncommitted funds", async ({ page }) => {
