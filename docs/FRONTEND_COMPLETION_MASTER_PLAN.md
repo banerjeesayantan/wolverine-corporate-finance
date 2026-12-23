@@ -714,3 +714,16 @@ The same run also passed the route tests for all 13 product routes loading direc
 **Journey status:** all eight automated journey tests are now verified on the application commit above. The earlier statement that the eight tests were pending CI is superseded by this result.
 
 **Remaining Phase 0 work:** automated journey success does not replace the remaining page-by-page control inventory, full keyboard/screen-reader accessibility audit, full visual QA across page classes and required viewport matrix, runtime/error-recovery checks, and documented manual verification. The test suite's overflow coverage is not a complete visual/responsive audit. Continue to keep Phase 0 **In progress** until all closeout evidence is recorded.
+
+
+### Account menu control correction — 23 December 2026
+
+**Application commit:** `62676c587dc771972580562304aeae6cec7c544a`.  
+**GitHub Actions run:** [#110](https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/51264156929) — **success**.  
+**Vercel check:** success on the application commit.
+
+The Personal account and Manage account menu actions no longer behave like working navigation when authentication/account-management integration is absent. Both controls are disabled and expose an explanation that authentication integration is required. The account-menu Playwright regression test opens the actual “Open personal account” trigger and verifies both disabled controls and the explanatory message.
+
+CI #110 passed dependency installation, TypeScript, lint, production build, Playwright browser installation, and the browser acceptance tests. This resolves the misleading-action issue recorded in the earlier static inventory; that older inventory entry should be read as the baseline finding, not the current state.
+
+**Phase 0 remains In progress.** This focused correction does not complete the remaining page-by-page control audit, accessibility audit, visual QA, runtime/error-recovery checks, or manual verification.
