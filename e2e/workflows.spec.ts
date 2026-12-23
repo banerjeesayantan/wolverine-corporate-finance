@@ -190,5 +190,5 @@ test("project create and detail surfaces expose labelled modal dialogs", async (
   await expect(page.getByRole("dialog", { name: "Create project budget" })).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Details" }).first().click();
-  await expect(page.getByRole("dialog", { name: "Platform migration" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Cloud Infrastructure Modernization" })).toBeVisible();
 });
