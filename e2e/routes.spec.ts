@@ -42,7 +42,7 @@ test.describe("product route acceptance", () => {
 
 test("account menu explains unavailable profile actions and keeps them disabled", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Sayantan Banerjee.*Workspace admin/ }).click();
+  await page.getByRole("button", { name: "Open personal account" }).click();
   const menu = page.locator('[role="menu"].account-menu');
   await expect(menu).toBeVisible();
   await expect(menu.locator('button[role="menuitem"]').filter({ hasText: "Personal account" })).toBeDisabled();
