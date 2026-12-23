@@ -727,3 +727,18 @@ The Personal account and Manage account menu actions no longer behave like worki
 CI #110 passed dependency installation, TypeScript, lint, production build, Playwright browser installation, and the browser acceptance tests. This resolves the misleading-action issue recorded in the earlier static inventory; that older inventory entry should be read as the baseline finding, not the current state.
 
 **Phase 0 remains In progress.** This focused correction does not complete the remaining page-by-page control audit, accessibility audit, visual QA, runtime/error-recovery checks, or manual verification.
+
+
+
+### Settings dirty-state correction — 23 December 2026
+
+**Settings implementation commit:** `418515a5df49791bd32011aa0dec5387ae7f29b8`.  
+**Browser-test correction commit:** `f260e5954eead4951f5d20170f367ab04c5ca608`.  
+**GitHub Actions run:** [#115](https://github.com/banerjeesayantan/wolverine-corporate-finance/actions/runs/51268943584) — **success**.  
+**Vercel check:** success on the verified browser-test correction commit.
+
+The Settings page now keeps Save and Cancel disabled when there are no pending edits, enables both when a field changes, and restores the saved browser-session preview values when Cancel is used. After Save, the status explicitly states that the change is held in the browser-session preview and is not backend persistence. Editing again returns the page to its unsaved-changes state.
+
+The Playwright regression test exercises the initial clean state, dirty state, save state, second edit, and cancel/restore behavior. The first CI attempt exposed an overly brittle test locator for the disabled Save button; the test was corrected to assert the actual primary Save control's disabled state. CI #115 then passed TypeScript, lint, production build, and the full Playwright acceptance suite.
+
+**Phase 0 remains In progress.** This verifies the Settings dirty-state journey only; the wider page-by-page control inventory, accessibility audit, full visual QA, runtime/error-recovery checks, and manual verification remain open.
