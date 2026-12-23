@@ -40,6 +40,29 @@ test.describe("product route acceptance", () => {
   });
 });
 
+test("admin menu Escape restores keyboard focus after entering its links", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator(".profile-row");
+  await trigger.click();
+  const firstLink = page.locator(".admin-menu .admin-menu-link").first();
+  await expect(firstLink).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".admin-menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("account menu Escape keeps keyboard focus on its trigger", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Open personal account" });
+  await trigger.click();
+  await expect(page.locator(".account-menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".account-menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test("account menu explains unavailable profile actions and keeps them disabled", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open personal account" }).click();
