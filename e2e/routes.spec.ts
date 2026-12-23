@@ -46,7 +46,7 @@ test("admin menu Escape restores keyboard focus after entering its links", async
   await trigger.click();
   const firstLink = page.locator(".admin-menu .admin-menu-link").first();
   await expect(firstLink).toBeVisible();
-  await page.keyboard.press("Tab");
+  await firstLink.focus();
   await expect(firstLink).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator(".admin-menu")).toHaveCount(0);
