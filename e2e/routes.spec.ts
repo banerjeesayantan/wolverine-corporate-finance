@@ -70,3 +70,12 @@ test("all product routes avoid document-level horizontal overflow across require
     });
   }
 });
+
+test("account menu explains unavailable profile actions and keeps them disabled", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Sayantan Banerjee.*Workspace admin/ }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitem", { name: "Personal account" })).toBeDisabled();
+  await expect(menu.getByRole("menuitem", { name: "Manage account" })).toBeDisabled();
+  await expect(menu).toContainText("authentication integration is connected");
+});
