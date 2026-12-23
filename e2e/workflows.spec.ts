@@ -125,7 +125,7 @@ test("settings save and cancel controls track unsaved edits accurately", async (
   await expect(page.locator(".settings-save-note")).toContainText("unsaved changes");
 
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("button", { name: "Saved locally" })).toBeDisabled();
+  await expect(page.locator(".settings-page .page-heading .heading-actions button.button-primary")).toBeDisabled();
   await expect(cancel).toBeDisabled();
   await expect(page.locator(".settings-save-note")).toContainText("browser session preview only");
 
@@ -134,5 +134,5 @@ test("settings save and cancel controls track unsaved edits accurately", async (
   await expect(page.locator(".settings-save-note")).toContainText("unsaved changes");
   await cancel.click();
   await expect(page.getByLabel("Organization name")).toHaveValue("Northstar Labs Updated");
-  await expect(page.getByRole("button", { name: "Saved locally" })).toBeDisabled();
+  await expect(page.locator(".settings-page .page-heading .heading-actions button.button-primary")).toBeDisabled();
 });
