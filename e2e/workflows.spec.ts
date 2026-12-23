@@ -180,7 +180,7 @@ test("team invitation surface exposes a labelled modal dialog", async ({ page })
 
 test("approval review surface exposes a labelled modal dialog", async ({ page }) => {
   await page.goto("/approvals");
-  await page.getByRole("button", { name: "Review" }).first().click();
+  await page.locator(".approval-table tbody tr").filter({ hasText: "Annual design platform renewal" }).getByRole("button", { name: "Review" }).click();
   await expect(page.getByRole("dialog", { name: "Annual design platform renewal" })).toBeVisible();
 });
 
