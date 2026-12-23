@@ -1,6 +1,40 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+const responsiveRoutes = [
+  "/", "/budgets", "/expenses", "/approvals", "/notifications",
+  "/ai-assistant", "/reports", "/insights", "/departments", "/team",
+  "/projects", "/vendors", "/settings",
+];
+
+test("all product cards and charts remain inside their bounds across routes and viewports", async ({ page }) => {
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of responsiveRoutes) {
+      await page.goto(route);
+      await expect(page.locator(".page-content")).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        const documentOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+        const overflowingCards = Array.from(document.querySelectorAll(
+          ".panel, .metric-card, .module-stat, .ai-info-card, .ai-chat-panel"
+        )).filter((element) => {
+          const style = getComputedStyle(element);
+          if (style.display === "none" || style.visibility === "hidden") return false;
+          return element.scrollWidth > element.clientWidth + 1;
+        }).map((element) => ({
+          className: (element as HTMLElement).className,
+          clientWidth: (element as HTMLElement).clientWidth,
+          scrollWidth: (element as HTMLElement).scrollWidth,
+        }));
+        return { documentOverflow, overflowingCards };
+      });
+      expect(overflow.documentOverflow, `Document overflow at ${width}px on ${route}`).toBe(false);
+      expect(overflow.overflowingCards, `Card overflow at ${width}px on ${route}`).toEqual([]);
+    }
+  }
+});
+
+
 test("journey 1: budget to department, project, expenses, and back to budget", async ({ page }) => {
   await page.goto("/budgets?budgetId=BUD-2026-02");
   await expect(page.getByRole("heading", { name: "Engineering Platform & Infrastructure" })).toBeVisible();
