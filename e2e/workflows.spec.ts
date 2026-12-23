@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("journey 1: budget to department, project, expenses, and back to budget", async ({ page }) => {
   await page.goto("/budgets?budgetId=BUD-2026-02");
@@ -36,6 +37,11 @@ test("budget CSV includes committed costs and calculates uncommitted funds", asy
   await page.getByRole("button", { name: "Export CSV" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("wolverine-illustrative-budgets.csv");
+  const filePath = await download.path();
+  expect(filePath).not.toBeNull();
+  const csv = await readFile(filePath!, "utf8");
+  expect(csv).toContain('"Committed USD","Uncommitted USD"');
+  expect(csv).toContain('"BUD-2026-02","Engineering Platform & Infrastructure","Jan – Dec 2026","Engineering","Marcus Chen","820000","639600","42000","138400","Active"');
 });
 
 test("journey 2: expense opens its approval, decision returns with the same result", async ({ page }) => {
