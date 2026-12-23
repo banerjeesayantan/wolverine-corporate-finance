@@ -144,3 +144,20 @@ test("AI assistant announces new replies through an accessible conversation log"
   await expect(conversation).toContainText("Summarize our budget position");
   await expect(conversation).toContainText("Engineering has the largest allocation");
 });
+
+test("organization switcher restores keyboard focus after Escape and selection", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator(".top-org-switch");
+  await trigger.click();
+  await expect(page.getByRole("group", { name: "Organizations" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("group", { name: "Organizations" })).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const options = page.locator(".org-switcher-menu .org-option");
+  await expect(options).toHaveCount(2);
+  await options.nth(1).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText(await options.nth(1).locator("strong").textContent().catch(() => ""));
+});
