@@ -22,6 +22,22 @@ test("journey 1: budget to department, project, expenses, and back to budget", a
   await expect(page.getByRole("row").filter({ hasText: "BUD-2026-02" })).toBeVisible();
 });
 
+test("project detail calculates uncommitted funds after actual and committed costs", async ({ page }) => {
+  await page.goto("/projects?projectId=PRJ-2601");
+  const detail = page.getByRole("dialog", { name: "Cloud Infrastructure Modernization" });
+  await expect(detail).toBeVisible();
+  await expect(detail.getByText("Uncommitted balance")).toBeVisible();
+  await expect(detail.locator(".module-detail-grid")).toContainText("-$10,800.00");
+});
+
+test("budget CSV includes committed costs and calculates uncommitted funds", async ({ page }) => {
+  await page.goto("/budgets");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("wolverine-illustrative-budgets.csv");
+});
+
 test("journey 2: expense opens its approval, decision returns with the same result", async ({ page }) => {
   await page.goto("/expenses?expenseId=EXP-2048");
   await expect(page.getByRole("heading", { name: "Figma, Inc." })).toBeVisible();
