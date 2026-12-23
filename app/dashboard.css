@@ -1092,3 +1092,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .budget-health-panel{padding:18px 20px 17px}
 .budget-health-list{padding:14px 0 0}
 @media(max-width:650px){.budget-health-panel{padding:15px 13px 15px}}
+
+/* Box headings use a single title; remove secondary supporting copy consistently. */
+.panel-header > div > p,
+.panel-header > p{display:none!important}
