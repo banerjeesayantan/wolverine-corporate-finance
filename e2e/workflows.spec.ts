@@ -157,7 +157,8 @@ test("organization switcher restores keyboard focus after Escape and selection",
   await trigger.click();
   const options = page.locator(".org-switcher-menu .org-option");
   await expect(options).toHaveCount(2);
+  const nextOrganization = await options.nth(1).locator("strong").textContent();
   await options.nth(1).click();
   await expect(trigger).toBeFocused();
-  await expect(trigger).toContainText(await options.nth(1).locator("strong").textContent().catch(() => ""));
+  await expect(trigger).toContainText(nextOrganization ?? "");
 });
