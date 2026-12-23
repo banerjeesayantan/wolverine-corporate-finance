@@ -34,13 +34,17 @@ const expenses = [
 function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNavigate, onSecuritySettings, pendingApprovalCount }: { open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapse: () => void; activePage: string; onNavigate: (page: string) => void; onSecuritySettings: () => void; pendingApprovalCount: number }) {
   const [adminOpen, setAdminOpen] = useState(false);
   const adminMenuRef = useRef<HTMLDivElement>(null);
+  const adminTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!adminOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!adminMenuRef.current?.contains(event.target as Node)) setAdminOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAdminOpen(false);
+      if (event.key === "Escape") {
+        setAdminOpen(false);
+        adminTriggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -58,7 +62,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
       <div className="nav-scroll">
         {navGroups.map(group => <section className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`nav-item ${activePage === item.label ? "active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={onClose}><item.icon size={18}/><span>{item.label}</span>{item.label === "Approvals" && <span className="nav-count">{pendingApprovalCount}</span>}</Link>)}</section>)}
       </div>
-      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap" ref={adminMenuRef}>{adminOpen && <div className="admin-menu"><p className="admin-menu-heading">ADMIN &amp; ORGANIZATION</p>{managementItems.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`admin-menu-link ${activePage === item.label ? "active" : ""}`} onClick={() => setAdminOpen(false)}><item.icon size={15}/>{item.label}</Link>)}<div className="admin-menu-divider"/><p className="admin-menu-heading">SECURITY &amp; SESSION</p><button onClick={() => { onSecuritySettings(); setAdminOpen(false); }}><ShieldCheck size={15}/> Security &amp; access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
+      <div className="sidebar-bottom"><button className="help-card" type="button" disabled title="Help center is not connected in this preview"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Need a hand?</strong><span>Help center unavailable in preview</span></div><ArrowUpRight size={14}/></button><div className="admin-menu-wrap" ref={adminMenuRef}>{adminOpen && <div className="admin-menu"><p className="admin-menu-heading">ADMIN &amp; ORGANIZATION</p>{managementItems.map(item => <Link key={item.label} href={getPathForPage(item.label)} className={`admin-menu-link ${activePage === item.label ? "active" : ""}`} onClick={() => setAdminOpen(false)}><item.icon size={15}/>{item.label}</Link>)}<div className="admin-menu-divider"/><p className="admin-menu-heading">SECURITY &amp; SESSION</p><button onClick={() => { onSecuritySettings(); setAdminOpen(false); }}><ShieldCheck size={15}/> Security &amp; access</button><button type="button" disabled title="Authentication is not connected in this preview"><LogOut size={15}/> Sign out unavailable</button></div>}<button ref={adminTriggerRef} type="button" className="profile-row" onClick={() => setAdminOpen(!adminOpen)} aria-expanded={adminOpen}><div className="profile-avatar">SB</div><div className="profile-copy"><strong>Sayantan Banerjee</strong><span>Workspace admin</span></div><ChevronDown className={`admin-chevron ${adminOpen ? "rotated" : ""}`} size={15}/></button></div></div>
     </aside>
   </>;
 }
@@ -66,13 +70,17 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse, activePage, onNav
 function Topbar({ onMenu, onNotifications, activeOrganizationId, onOrganizationChange, unreadNotifications }: { onMenu: () => void; onNotifications: () => void; activeOrganizationId: string; onOrganizationChange: (organizationId: string) => void; unreadNotifications: number }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!accountOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!accountMenuRef.current?.contains(event.target as Node)) setAccountOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAccountOpen(false);
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+        accountTriggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -87,7 +95,7 @@ function Topbar({ onMenu, onNotifications, activeOrganizationId, onOrganizationC
     <div className="top-actions">
       <button className="icon-button notification-button" onClick={onNotifications} aria-label={`Open notifications, ${unreadNotifications} unread`}><Bell size={18}/>{unreadNotifications > 0 && <i aria-hidden="true"/>}</button>
       <div className="account-menu-wrap" ref={accountMenuRef}>
-        <button className="account-trigger" type="button" onClick={() => setAccountOpen(value => !value)} aria-expanded={accountOpen} aria-label="Open personal account"><span className="top-profile">SB</span></button>
+        <button ref={accountTriggerRef} className="account-trigger" type="button" onClick={() => setAccountOpen(value => !value)} aria-expanded={accountOpen} aria-label="Open personal account"><span className="top-profile">SB</span></button>
         {accountOpen && <div className="account-menu" role="menu"><div className="account-menu-person"><span className="top-profile">SB</span><div><strong>Sayantan Banerjee</strong><small>Workspace admin</small></div></div><div className="account-menu-divider"/><button role="menuitem" type="button" disabled title="Personal account settings require the authentication integration.">Personal account</button><button role="menuitem" type="button" disabled title="Account management requires the authentication integration.">Manage account</button><p>Personal profile and account management are unavailable until the authentication integration is connected.</p></div>}
       </div>
     </div>
