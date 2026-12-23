@@ -1087,3 +1087,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .budget-bar-remaining small{color:#879383;font-size:9px}
 .overview-utilization-visual>p{margin:0;color:#879383;font-size:9px;line-height:1.5}
 @media(max-width:520px){.overview-utilization-visual{min-height:235px;padding:10px 0 4px;gap:12px}.overview-utilization-heading strong{font-size:19px}.budget-bar-chart{height:180px;grid-template-columns:53px minmax(0,1fr);gap:7px}.budget-bar-columns{gap:14px;padding:0 4% 0 0}.budget-bar-column>strong{font-size:9px}.budget-bar-column>span{font-size:8px}.budget-bar-value{font-size:9px}.budget-bar-remaining{gap:6px;font-size:9px}.budget-bar-remaining strong{font-size:10px}}
+
+/* Allocation health — keep the heading and department rows comfortably inset inside the panel. */
+.budget-health-panel{padding:18px 20px 17px}
+.budget-health-list{padding:14px 0 0}
+@media(max-width:650px){.budget-health-panel{padding:15px 13px 15px}}
