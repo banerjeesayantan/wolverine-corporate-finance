@@ -815,13 +815,29 @@ function SettingsPage({ initialSection = "General" }: { initialSection?: string 
   const hasChanges=organization!==baseline.current.organization||timezone!==baseline.current.timezone||currency!==baseline.current.currency||fiscalYear!==baseline.current.fiscalYear||emailUpdates!==baseline.current.emailUpdates||inAppAlerts!==baseline.current.inAppAlerts||weeklyDigest!==baseline.current.weeklyDigest;
   useEffect(()=>{const value=new URLSearchParams(window.location.search).get("returnTo");if(value&&value.startsWith("/")&&!value.startsWith("//"))setReturnTo(value);},[]);
   const sections=["General","Preferences","Notifications","Security"];
+  useEffect(()=>{
+    const syncSectionFromUrl=()=>{
+      const requested=new URLSearchParams(window.location.search).get("section");
+      const matched=sections.find(item=>item.toLowerCase()===requested?.toLowerCase());
+      setSection(matched??initialSection);
+    };
+    syncSectionFromUrl();
+    window.addEventListener("popstate",syncSectionFromUrl);
+    return()=>window.removeEventListener("popstate",syncSectionFromUrl);
+  },[initialSection]);
+  const selectSection=(item:string)=>{
+    setSection(item);
+    const params=new URLSearchParams(window.location.search);
+    params.set("section",item.toLowerCase());
+    router.push(`${getPathForPage("Settings")}?${params.toString()}`,{scroll:false});
+  };
   useEffect(()=>{try{const raw=sessionStorage.getItem("wolverine-preview-settings");if(raw){const value=JSON.parse(raw) as typeof baseline.current;baseline.current=value;setOrganization(value.organization);setTimezone(value.timezone);setCurrency(value.currency);setFiscalYear(value.fiscalYear);setEmailUpdates(value.emailUpdates);setInAppAlerts(value.inAppAlerts);setWeeklyDigest(value.weeklyDigest);}}catch{}},[]);
   const save=()=>{if(!hasChanges)return;const value={organization,timezone,currency,fiscalYear,emailUpdates,inAppAlerts,weeklyDigest};baseline.current=value;try{sessionStorage.setItem("wolverine-preview-settings",JSON.stringify(value));}catch{}setSaved(true);};
   const cancel=()=>{setOrganization(baseline.current.organization);setTimezone(baseline.current.timezone);setCurrency(baseline.current.currency);setFiscalYear(baseline.current.fiscalYear);setEmailUpdates(baseline.current.emailUpdates);setInAppAlerts(baseline.current.inAppAlerts);setWeeklyDigest(baseline.current.weeklyDigest);setSaved(false);if(returnTo)router.push(returnTo);};
   return <div className="settings-page">
     <div className="page-heading"><div><p className="eyebrow">WORKSPACE ADMINISTRATION</p><h1>Settings</h1><p className="page-subtitle">Manage organization details, workspace preferences, and account controls.</p></div><div className="heading-actions"><button className="button button-secondary" onClick={cancel} disabled={!hasChanges}>Cancel changes</button><button className="button button-primary" onClick={save} disabled={!hasChanges}><Check size={15}/>{hasChanges?"Save changes":saved?"Saved locally":"No changes"}</button>{returnTo&&<button className="button button-secondary" onClick={()=>router.push(returnTo)}>Return to previous view</button>}</div></div>
     <div className="settings-layout">
-      <nav className="settings-nav" aria-label="Settings sections">{sections.map(item=><button key={item} className={section===item?"active":""} onClick={()=>setSection(item)}>{item==="General"?<Building2 size={16}/>:item==="Preferences"?<Settings2 size={16}/>:item==="Notifications"?<Bell size={16}/>:<ShieldCheck size={16}/>}<span>{item}</span></button>)}</nav>
+      <nav className="settings-nav" aria-label="Settings sections">{sections.map(item=><button key={item} className={section===item?"active":""} aria-current={section===item?"page":undefined} onClick={()=>selectSection(item)}>{item==="General"?<Building2 size={16}/>:item==="Preferences"?<Settings2 size={16}/>:item==="Notifications"?<Bell size={16}/>:<ShieldCheck size={16}/>}<span>{item}</span></button>)}</nav>
       <section className="panel settings-panel">
         {section==="General"&&<><div className="settings-section-heading"><h2>Organization profile</h2><p>Basic details used throughout this workspace.</p></div><label className="settings-field">Organization name<input value={organization} onChange={e=>setOrganization(e.target.value)} placeholder="Organization name"/></label><div className="settings-field-grid"><label className="settings-field">Reporting currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD · US Dollar</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · British Pound</option><option value="INR">INR · Indian Rupee</option></select></label><label className="settings-field">Fiscal year starts<select value={fiscalYear} onChange={e=>setFiscalYear(e.target.value)}>{["January","April","July","October"].map(month=><option key={month}>{month}</option>)}</select></label></div><div className="settings-field-grid"><label className="settings-field">Workspace timezone<select value={timezone} onChange={e=>setTimezone(e.target.value)}><option value="Asia/Kolkata">Asia/Kolkata (UTC+05:30)</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="UTC">UTC</option></select></label><div className="settings-readonly"><span>Workspace ID</span><strong>northstar-preview</strong><small>Read-only preview identifier</small></div></div></>}
         {section==="Preferences"&&<><div className="settings-section-heading"><h2>Workspace preferences</h2><p>Set defaults for how financial information is presented.</p></div><div className="settings-preference-row"><div><strong>Default reporting currency</strong><p>Used for summary values and report exports.</p></div><select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="INR">INR</option></select></div><div className="settings-preference-row"><div><strong>Fiscal year start</strong><p>Controls annual budget and reporting periods.</p></div><select value={fiscalYear} onChange={e=>setFiscalYear(e.target.value)}>{["January","April","July","October"].map(month=><option key={month}>{month}</option>)}</select></div><div className="settings-preference-row"><div><strong>Workspace timezone</strong><p>Used when displaying dates and activity timestamps.</p></div><select value={timezone} onChange={e=>setTimezone(e.target.value)}><option value="Asia/Kolkata">Asia/Kolkata</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="UTC">UTC</option></select></div></>}
@@ -860,8 +876,8 @@ export default function Home() {
   const pathname = usePathname();
   const router = useRouter();
   const activePage = getPageFromPath(pathname) ?? "Overview";
-  const navigateToPage = (page: string) => { if (page === "Settings") { setSettingsSection("General"); router.push(buildWorkflowHref("Settings",{},currentWorkflowPath())); return; } router.push(getPathForPage(page)); };
-  const navigateToSecuritySettings = () => { setSettingsSection("Security"); router.push(getPathForPage("Settings")); };
+  const navigateToPage = (page: string) => { if (page === "Settings") { setSettingsSection("General"); router.push(buildWorkflowHref("Settings",{section:"general"},currentWorkflowPath())); return; } router.push(getPathForPage(page)); };
+  const navigateToSecuritySettings = () => { setSettingsSection("Security"); router.push(buildWorkflowHref("Settings",{section:"security"},currentWorkflowPath())); };
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState("northstar");
   const [notifications, setNotifications] = useState(initialNotifications);
