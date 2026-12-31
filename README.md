@@ -38,3 +38,15 @@ Open http://localhost:3000.
 ## Product integrity
 
 A screen is not a feature. Every capability will be implemented end-to-end with its user journey, permissions, persistence, validation, error states, and tests before it is marked complete.
+
+## Corporate API connection
+
+The typed API client lives in `lib/api/client.ts`. Configure the backend origin in a local `.env.local` file:
+
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
+
+For Preview, set `NEXT_PUBLIC_API_URL` to the Wolverine AI Preview origin. The backend must set `FRONTEND_ORIGIN` to this frontend's exact origin and use the same Clerk instance. The client expects a Clerk `getToken()` provider; the current design-preview dashboard is not yet wired to live API data.
+
+Do not put Clerk secret keys or database credentials in this frontend repository.
