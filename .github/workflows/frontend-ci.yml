@@ -23,8 +23,8 @@ jobs:
           cache: npm
       - name: Resolve and install dependencies
         run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm ci
+          npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+          npm ci --legacy-peer-deps
       - name: TypeScript
         run: npm run typecheck
       - name: Production build
