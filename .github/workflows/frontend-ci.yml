@@ -6,10 +6,10 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: frontend-ci-${{ github.ref }}
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,25 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Resolve and install dependencies
-        run: |
-          npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
-          npm ci --legacy-peer-deps
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
       - name: TypeScript
         run: npm run typecheck
       - name: Production build
         run: npm run build
       - name: Production dependency audit
         run: npm audit --omit=dev
-      - name: Commit generated lockfile
-        if: github.event_name == 'push'
-        run: |
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "package-lock.json is already current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: add verified frontend dependency lockfile"
-          git push origin "HEAD:${{ github.ref_name }}"
