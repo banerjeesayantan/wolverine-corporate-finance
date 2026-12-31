@@ -34,7 +34,7 @@ function normalizeOrigin(value: string): string {
     throw new ApiError(0, "INVALID_API_URL", "The finance API URL is invalid.");
   }
 
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
     throw new ApiError(0, "INVALID_API_URL", "The finance API URL must be a plain HTTP(S) origin.");
   }
 
@@ -82,7 +82,7 @@ export function createApi(
           },
           body: body === undefined ? undefined : JSON.stringify(body),
         });
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) {
           throw new ApiError(408, "REQUEST_TIMEOUT", "The finance service took too long to respond. Try again.");
         }
