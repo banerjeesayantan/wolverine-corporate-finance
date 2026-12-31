@@ -29,7 +29,7 @@ export function createApi(
   getToken: TokenProvider,
   baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000",
 ) {
-  const origin = baseUrl.replace(/\\/+$/, "");
+  const origin = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 
   async function request<T>(
     path: string,
