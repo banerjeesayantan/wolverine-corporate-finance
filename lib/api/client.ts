@@ -1,45 +1,118 @@
 import type { OverviewRequestQuery, OverviewResponse } from "../contracts/overview";
-import type { CreateExpenseRequest, ExpenseListResponse, ExpenseRecord, ExpenseReviewRequest } from "../contracts/expenses";
-import type { ApprovalDecisionRequest, ApprovalDecisionResponse, ApprovalListResponse } from "../contracts/approvals";
+import type {
+  CreateExpenseRequest,
+  DepartmentRecord,
+  ExpenseListResponse,
+  ExpenseRecord,
+  ExpenseReviewRequest,
+} from "../contracts/expenses";
+import type {
+  ApprovalDecisionRequest,
+  ApprovalDecisionResponse,
+  ApprovalListResponse,
+} from "../contracts/approvals";
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) { super(message); }
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
 }
 
-/** Pass Clerk's getToken (from useAuth) so every request carries the signed-in session. */
-export function createApi(getToken: () => Promise<string | null>, baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000") {
-  async function request<T>(path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
-    const response = await fetch(`${baseUrl}/api/v1/organizations${path}`, {
-      method: body ? "POST" : "GET",
+type TokenProvider = () => Promise<string | null>;
+
+export function createApi(
+  getToken: TokenProvider,
+  baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000",
+) {
+  const origin = baseUrl.replace(/\\/+$/, "");
+
+  async function request<T>(
+    path: string,
+    body?: unknown,
+    idempotencyKey?: string,
+  ): Promise<T> {
+    const token = await getToken();
+    if (!token) {
+      throw new ApiError(401, "UNAUTHENTICATED", "Your session has expired. Sign in again.");
+    }
+
+    const response = await fetch(`${origin}/api/v1/organizations${path}`, {
+      method: body === undefined ? "GET" : "POST",
       cache: "no-store",
+      credentials: "include",
       headers: {
-        Authorization: `Bearer ${await getToken()}`,
-        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const json = await response.json().catch(() => null);
-    if (!response.ok || !json) {
-      throw new ApiError(response.status, json?.error?.code ?? "SERVICE_UNAVAILABLE", json?.error?.message ?? "Request failed");
+
+    const json: unknown = await response.json().catch(() => null);
+    if (!response.ok || json === null || typeof json !== "object") {
+      const error = json && typeof json === "object" && "error" in json
+        ? (json as { error?: { code?: string; message?: string } }).error
+        : undefined;
+      throw new ApiError(
+        response.status,
+        error?.code ?? "SERVICE_UNAVAILABLE",
+        error?.message ?? "The finance service could not complete the request.",
+      );
     }
+
     return json as T;
   }
-  const query = (values: object) => {
-    const params = new URLSearchParams(Object.entries(values).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
-    return params.size ? `?${params}` : "";
+
+  const query = (values: Record<string, string | number | boolean | undefined>) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const encoded = params.toString();
+    return encoded ? `?${encoded}` : "";
   };
+
   return {
-    organizations: () => request<{ data: { id: string; name: string; currency: string }[] }>(""),
-    overview: (org: string, q: OverviewRequestQuery = {}) => request<OverviewResponse>(`/${org}/overview${query(q)}`),
-    saveDepartment: (org: string, body: { name: string; budgetMinor: number }) => request(`/${org}/departments`, body),
-    expenses: (org: string) => request<ExpenseListResponse>(`/${org}/expenses`),
-    createExpense: (org: string, body: Omit<CreateExpenseRequest, "employeeId" | "currency">, key: string) =>
-      request<{ data: ExpenseRecord }>(`/${org}/expenses`, body, key),
-    reviewExpense: (org: string, id: string, body: ExpenseReviewRequest, key: string) =>
-      request<{ data: ExpenseRecord }>(`/${org}/expenses/${id}/review`, body, key),
-    approvals: (org: string) => request<ApprovalListResponse>(`/${org}/approvals`),
-    decide: (org: string, id: string, body: ApprovalDecisionRequest) =>
-      request<ApprovalDecisionResponse>(`/${org}/approvals/${id}/decision`, body),
+    organizations: () =>
+      request<{ data: { id: string; name: string; currency: string }[] }>(""),
+    overview: (org: string, filters: OverviewRequestQuery = {}) =>
+      request<OverviewResponse>(`/${encodeURIComponent(org)}/overview${query(filters)}`),
+    saveDepartment: (org: string, body: { name: string; budgetMinor: number }) =>
+      request<{ data: DepartmentRecord }>(`/${encodeURIComponent(org)}/departments`, body),
+    expenses: (org: string) =>
+      request<ExpenseListResponse>(`/${encodeURIComponent(org)}/expenses`),
+    createExpense: (
+      org: string,
+      body: Omit<CreateExpenseRequest, "employeeId" | "currency">,
+      key: string,
+    ) => request<{ data: ExpenseRecord }>(`/${encodeURIComponent(org)}/expenses`, body, key),
+    reviewExpense: (
+      org: string,
+      id: string,
+      body: ExpenseReviewRequest,
+      key: string,
+    ) => request<{ data: ExpenseRecord; auditEventId: string; decidedAt: string }>(
+      `/${encodeURIComponent(org)}/expenses/${encodeURIComponent(id)}/review`,
+      body,
+      key,
+    ),
+    approvals: (org: string) =>
+      request<ApprovalListResponse>(`/${encodeURIComponent(org)}/approvals`),
+    decide: (
+      org: string,
+      id: string,
+      body: ApprovalDecisionRequest,
+      key: string,
+    ) => request<ApprovalDecisionResponse>(
+      `/${encodeURIComponent(org)}/approvals/${encodeURIComponent(id)}/decision`,
+      body,
+      key,
+    ),
   };
 }
