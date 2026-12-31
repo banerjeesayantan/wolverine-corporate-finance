@@ -24,52 +24,94 @@ export class ApiError extends Error {
 }
 
 type TokenProvider = () => Promise<string | null>;
+type QueryValue = string | number | boolean | undefined;
+
+function normalizeOrigin(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ApiError(0, "INVALID_API_URL", "The finance API URL is invalid.");
+  }
+
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new ApiError(0, "INVALID_API_URL", "The finance API URL must be a plain HTTP(S) origin.");
+  }
+
+  return url.toString().replace(/\/$/, "");
+}
 
 export function createApi(
   getToken: TokenProvider,
   baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000",
 ) {
-  const origin = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
+  const origin = normalizeOrigin(baseUrl);
 
   async function request<T>(
     path: string,
     body?: unknown,
     idempotencyKey?: string,
   ): Promise<T> {
-    const token = await getToken();
+    let token: string | null;
+    try {
+      token = await getToken();
+    } catch {
+      throw new ApiError(401, "UNAUTHENTICATED", "Your session could not be verified. Sign in again.");
+    }
+
     if (!token) {
       throw new ApiError(401, "UNAUTHENTICATED", "Your session has expired. Sign in again.");
     }
 
-    const response = await fetch(`${origin}/api/v1/organizations${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      cache: "no-store",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
 
-    const json: unknown = await response.json().catch(() => null);
-    if (!response.ok || json === null || typeof json !== "object") {
-      const error = json && typeof json === "object" && "error" in json
-        ? (json as { error?: { code?: string; message?: string } }).error
-        : undefined;
-      throw new ApiError(
-        response.status,
-        error?.code ?? "SERVICE_UNAVAILABLE",
-        error?.message ?? "The finance service could not complete the request.",
-      );
+    try {
+      let response: Response;
+      try {
+        response = await fetch(`${origin}/api/v1/organizations${path}`, {
+          method: body === undefined ? "GET" : "POST",
+          cache: "no-store",
+          credentials: "omit",
+          signal: controller.signal,
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+          },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+      } catch (error) {
+        if (controller.signal.aborted) {
+          throw new ApiError(408, "REQUEST_TIMEOUT", "The finance service took too long to respond. Try again.");
+        }
+        throw new ApiError(0, "NETWORK_ERROR", "The finance service could not be reached. Check your connection and try again.");
+      }
+
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const error = payload && typeof payload === "object" && "error" in payload
+          ? (payload as { error?: { code?: string; message?: string } }).error
+          : undefined;
+        throw new ApiError(
+          response.status,
+          error?.code ?? "SERVICE_ERROR",
+          error?.message ?? "The finance service could not complete the request.",
+        );
+      }
+
+      if (payload === null || typeof payload !== "object") {
+        throw new ApiError(response.status, "INVALID_RESPONSE", "The finance service returned an invalid response.");
+      }
+
+      return payload as T;
+    } finally {
+      clearTimeout(timeout);
     }
-
-    return json as T;
   }
 
-  const query = (values: object) => {
+  const query = (values: Record<string, QueryValue>) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(values)) {
       if (value !== undefined) params.set(key, String(value));
