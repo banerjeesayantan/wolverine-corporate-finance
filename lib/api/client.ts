@@ -69,7 +69,7 @@ export function createApi(
     return json as T;
   }
 
-  const query = (values: Record<string, string | number | boolean | undefined>) => {
+  const query = (values: object) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(values)) {
       if (value !== undefined) params.set(key, String(value));
