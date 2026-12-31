@@ -111,9 +111,9 @@ export function createApi(
     }
   }
 
-  const query = (values: Record<string, QueryValue>) => {
+  const query = <T extends object>(values: T) => {
     const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(values)) {
+    for (const [key, value] of Object.entries(values as Record<string, QueryValue>)) {
       if (value !== undefined) params.set(key, String(value));
     }
     const encoded = params.toString();
